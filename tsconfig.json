@@ -109,7 +109,13 @@
         "skipLibCheck": true /* Skip type checking all .d.ts files. */,
         "baseUrl": ".",
         "paths": {
-            "@/*": ["./resources/js/*"]
+            "@/actions/*": ["./resources/js/actions/*"],
+            "@/routes": ["./resources/js/routes"],
+            "@/routes/*": ["./resources/js/routes/*"],
+            "@/wayfinder": ["./resources/js/wayfinder"],
+            "@/wayfinder/*": ["./resources/js/wayfinder/*"],
+            "@/plugins/*": ["./resources/js/plugins/*"],
+            "@/*": ["./resources/js/src/*"]
         },
         "jsx": "react-jsx"
     },

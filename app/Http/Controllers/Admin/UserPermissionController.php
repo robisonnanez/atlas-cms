@@ -4,16 +4,18 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Modulo;
+use App\Models\Role;
 use App\Models\User;
-use App\Services\PermissionSyncService;
+use Atlas\AccessControl\Application\PermissionSyncService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Models\Role;
 
+/** Administra roles y permisos directos de cada usuario. */
 class UserPermissionController extends Controller
 {
+    /** Presenta usuarios, roles y permisos para editar asignaciones. */
     public function index(PermissionSyncService $syncService): Response
     {
         $syncService->syncFromMenu();
@@ -43,6 +45,7 @@ class UserPermissionController extends Controller
         ]);
     }
 
+    /** Reemplaza el rol asignado al usuario según la selección recibida. */
     public function syncUserRole(Request $request, User $user): RedirectResponse
     {
         $data = $request->validate([
@@ -55,6 +58,7 @@ class UserPermissionController extends Controller
         return back()->with('success', 'Rol de usuario actualizado.');
     }
 
+    /** Sincroniza los permisos directos del usuario. */
     public function syncUserPermissions(Request $request, User $user): RedirectResponse
     {
         $data = $request->validate([

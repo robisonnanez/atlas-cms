@@ -4,15 +4,17 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Modulo;
-use App\Services\PermissionSyncService;
+use App\Models\Role;
+use Atlas\AccessControl\Application\PermissionSyncService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Models\Role;
 
+/** Administra roles y sus permisos dentro del panel. */
 class RolePermissionController extends Controller
 {
+    /** Muestra roles y permisos disponibles para asignación. */
     public function index(PermissionSyncService $syncService): Response
     {
         $syncService->syncFromMenu();
@@ -35,6 +37,7 @@ class RolePermissionController extends Controller
         ]);
     }
 
+    /** Valida el nombre y registra un rol nuevo. */
     public function storeRole(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -46,6 +49,7 @@ class RolePermissionController extends Controller
         return back()->with('success', 'Rol creado correctamente.');
     }
 
+    /** Reemplaza las asignaciones del rol por la selección recibida. */
     public function syncRolePermissions(Request $request, Role $role): RedirectResponse
     {
         $data = $request->validate([

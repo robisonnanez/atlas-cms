@@ -4,8 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/** Migración que gestiona la estructura de auditoría de actividad. */
 return new class extends Migration
 {
+    /** Aplica la estructura de base de datos para la estructura de auditoría de actividad. */
     public function up(): void
     {
         Schema::create('activity_log', function (Blueprint $table) {

@@ -8,14 +8,16 @@ use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
+/** Crea cuentas desde el registro de Fortify y aplica sus reglas de validación. */
 class CreateNewUser implements CreatesNewUsers
 {
     use PasswordValidationRules, ProfileValidationRules;
 
     /**
-     * Validate and create a newly registered user.
+     * Valida los datos del formulario y registra al usuario con la contraseña protegida.
      *
      * @param  array<string, string>  $input
+     *
      */
     public function create(array $input): User
     {

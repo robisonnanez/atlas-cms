@@ -2,18 +2,20 @@
 
 namespace App\Http\Middleware;
 
-use App\Support\Cms\InstallStateStore;
+use Atlas\Installation\Infrastructure\InstallStateStore;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+/** Guía al asistente de instalación según el estado del CMS. */
 class EnsureAtlasInstalled
 {
+    /** Recibe el almacén que comprueba si la instalación se completó. */
     public function __construct(
         protected InstallStateStore $installStateStore,
-    ) {
-    }
+    ) {}
 
+    /** Permite o redirige la solicitud según la marca de instalación y la ruta. */
     public function handle(Request $request, Closure $next): Response
     {
         if (app()->runningUnitTests()) {

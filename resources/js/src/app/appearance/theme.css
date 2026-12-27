@@ -1,0 +1,237 @@
+@custom-variant dark {
+    &:where(html[data-atlas-theme='dark'], html[data-atlas-theme='dark'] *) {
+        @slot;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        &:where(html:not([data-atlas-theme]), html:not([data-atlas-theme]) *) {
+            @slot;
+        }
+    }
+}
+
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--muted);
+    --color-secondary-foreground: var(--foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--foreground);
+    --color-destructive: var(--destructive);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--foreground);
+    --color-sidebar-primary: var(--primary);
+    --color-sidebar-primary-foreground: var(--primary-foreground);
+    --color-sidebar-accent: var(--accent);
+    --color-sidebar-accent-foreground: var(--foreground);
+    --color-sidebar-border: var(--border);
+    --color-sidebar-ring: var(--ring);
+    --color-link: var(--link);
+    --color-danger-text: var(--danger-text);
+    --color-success-text: var(--success-text);
+    --color-warning-text: var(--warning-text);
+    --color-danger-surface: var(--danger-surface);
+    --color-success-surface: var(--success-surface);
+    --color-warning-surface: var(--warning-surface);
+    --color-brand: var(--brand);
+    --color-brand-hover: var(--brand-hover);
+    --color-brand-text: var(--brand-text);
+}
+
+@layer base {
+    :root {
+        --background: #f2f5fb;
+        --foreground: #182440;
+        --card: #ffffff;
+        --popover: #ffffff;
+        --primary: #184d91;
+        --primary-foreground: #ffffff;
+        --muted: #edf1f8;
+        --muted-foreground: #505e76;
+        --accent: #dce7f8;
+        --border: #c9d4e5;
+        --input: #72829d;
+        --ring: #1665b5;
+        --sidebar: #e8eef9;
+        --atlas-topbar: #ffffff;
+        --atlas-logo-backdrop: #182440;
+        --atlas-auth-banner: linear-gradient(150deg, #e6edff, #cddbf6);
+        --atlas-shadow: 0 12px 34px #253a6226;
+        --link: #154f96;
+        --destructive: #b4233d;
+        --danger-text: #9f1239;
+        --success-text: #08634a;
+        --warning-text: #794300;
+        --danger-surface: #ffe4e6;
+        --success-surface: #d1fae5;
+        --warning-surface: #fef3c7;
+        --brand: #9b208e;
+        --brand-hover: #7d1873;
+        --brand-text: #8e1c82;
+    }
+
+    html[data-atlas-theme='dark'] {
+        --background: #0f1535;
+        --foreground: #f2f5ff;
+        --card: #222944;
+        --popover: #242d49;
+        --primary: #8bc6ff;
+        --primary-foreground: #101a32;
+        --muted: #1a223e;
+        --muted-foreground: #bcc8df;
+        --accent: #364363;
+        --border: #414e6f;
+        --input: #8798b8;
+        --ring: #86c7ff;
+        --sidebar: #1b233e;
+        --atlas-topbar: #28324d;
+        --atlas-logo-backdrop: transparent;
+        --atlas-auth-banner: linear-gradient(150deg, #2f3b75, #151b3b);
+        --atlas-shadow: 0 12px 34px #05081582;
+        --link: #a0ceff;
+        --destructive: #a92040;
+        --danger-text: #fda4af;
+        --success-text: #86efac;
+        --warning-text: #fde68a;
+        --danger-surface: #4b2336;
+        --success-surface: #163b34;
+        --warning-surface: #453626;
+        --brand: #9b208e;
+        --brand-hover: #b02a9f;
+        --brand-text: #f5a9ed;
+    }
+
+    html[data-atlas-theme] {
+        color-scheme: light;
+        background-color: var(--background);
+        scroll-padding-block-start: 5rem;
+    }
+
+    html[data-atlas-theme='dark'] {
+        color-scheme: dark;
+    }
+
+    html[data-atlas-theme] body {
+        color: var(--foreground);
+        background-color: var(--background);
+    }
+
+    html[data-atlas-theme] :where([data-slot]) {
+        border-color: var(--border);
+    }
+
+    html[data-atlas-theme] :where(input, textarea)::placeholder {
+        color: var(--muted-foreground);
+        opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html[data-atlas-theme] *,
+        html[data-atlas-theme] *::before,
+        html[data-atlas-theme] *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+html[data-atlas-theme] :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+
+html[data-atlas-theme] .atlas-skip-link {
+    position: fixed;
+    z-index: 10000;
+    inset-block-start: .5rem;
+    inset-inline-start: .5rem;
+    transform: translateY(-200%);
+    padding: .75rem 1rem;
+    color: var(--primary-foreground);
+    background: var(--primary);
+    border-radius: .5rem;
+}
+
+html[data-atlas-theme] .atlas-skip-link:focus-visible {
+    transform: none;
+}
+
+html[data-atlas-theme] .afe-shell,
+html[data-atlas-theme] .afe-toolbar button,
+html[data-atlas-theme] .afe-select,
+html[data-atlas-theme] .afe-preview {
+    color: var(--foreground);
+    background: var(--card);
+    border-color: var(--input);
+}
+
+html[data-atlas-theme] .afe-toolbar,
+html[data-atlas-theme] .afe-html,
+html[data-atlas-theme] .afe-content blockquote {
+    color: var(--foreground);
+    background: var(--muted);
+    border-color: var(--border);
+}
+
+html[data-atlas-theme] :is(.afe-toolbar button, .afe-select):hover {
+    background: var(--accent);
+}
+
+html[data-atlas-theme] .afe-divider {
+    background: var(--border);
+}
+
+html[data-atlas-theme] .afe-content :is(th, td) {
+    border-color: var(--border);
+}
+
+html[data-atlas-theme] .afe-editable:empty::before,
+html[data-atlas-theme] .afe-content figcaption {
+    color: var(--muted-foreground);
+}
+
+html[data-atlas-theme] .afe-content a {
+    color: var(--link);
+}
+
+@layer components {
+    .atlas-logo-backdrop {
+        background: var(--atlas-logo-backdrop);
+    }
+
+    .atlas-auth-banner {
+        background: var(--atlas-auth-banner);
+    }
+
+    .atlas-shadow {
+        box-shadow: var(--atlas-shadow);
+    }
+
+    html[data-atlas-theme] .fc {
+        --fc-border-color: var(--border);
+        --fc-page-bg-color: var(--card);
+        --fc-neutral-bg-color: var(--muted);
+        --fc-today-bg-color: var(--accent);
+        --fc-list-event-hover-bg-color: var(--accent);
+        --fc-button-bg-color: var(--primary);
+        --fc-button-border-color: var(--primary);
+        --fc-button-text-color: var(--primary-foreground);
+        --fc-button-hover-bg-color: var(--primary);
+        --fc-button-hover-border-color: var(--primary);
+        --fc-button-active-bg-color: var(--primary);
+        --fc-button-active-border-color: var(--primary);
+    }
+}

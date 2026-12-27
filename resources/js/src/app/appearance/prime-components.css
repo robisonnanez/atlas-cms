@@ -1,0 +1,207 @@
+@layer components {
+    html[data-atlas-theme] :where(main .grid > *, main [data-slot=card], main [data-slot=card-content]) {
+        min-inline-size: 0;
+    }
+
+    html[data-atlas-theme] :where(.p-component) {
+        font-family: inherit;
+    }
+
+    html[data-atlas-theme] :where(.p-inputtext, .p-dropdown, .p-multiselect) {
+        min-inline-size: 0;
+        min-block-size: 2.625rem;
+        color: var(--foreground);
+        background: var(--card);
+        border-color: var(--input);
+        border-radius: .625rem;
+    }
+
+    html[data-atlas-theme] :where(.p-inputnumber, .p-password, .p-dropdown, .p-multiselect) {
+        max-inline-size: 100%;
+    }
+
+    html[data-atlas-theme] :where(.p-fileupload, .p-fileupload-choose, .p-paginator) {
+        max-inline-size: 100%;
+    }
+
+    html[data-atlas-theme] :where(.p-fileupload .p-button-label) {
+        overflow-wrap: anywhere;
+    }
+
+    html[data-atlas-theme] :where(.p-dropdown-label, .p-multiselect-label, .p-dropdown-trigger, .p-multiselect-trigger) {
+        color: var(--foreground);
+    }
+
+    html[data-atlas-theme] :where(.p-dropdown-label, .p-multiselect-label).p-placeholder {
+        color: var(--muted-foreground);
+    }
+
+    html[data-atlas-theme] :where(.p-inputtext, .p-dropdown, .p-multiselect):not(.p-disabled):hover {
+        border-color: var(--ring);
+    }
+
+    html[data-atlas-theme] :where(.p-inputtext, .p-dropdown, .p-multiselect):is(.p-focus, :focus-within) {
+        border-color: var(--ring);
+    }
+
+    html[data-atlas-theme] :where(.p-inputtext, .p-dropdown, .p-multiselect):is(.p-invalid, [aria-invalid=true]) {
+        border-color: var(--danger-text);
+    }
+
+    html[data-atlas-theme] :where(.p-error) {
+        color: var(--danger-text);
+    }
+
+    html[data-atlas-theme] :where(.p-button, .p-paginator button) {
+        min-block-size: 2.625rem;
+        min-inline-size: 2.625rem;
+        border-radius: .625rem;
+    }
+
+    html[data-atlas-theme] :where(.p-inputgroup > :not(:first-child)) {
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+    }
+
+    html[data-atlas-theme] :where(.p-inputgroup > :not(:last-child)) {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    html[data-atlas-theme] :where(.p-button:not(.p-button-text, .p-button-outlined, .p-button-link, .p-button-secondary, .p-button-success, .p-button-info, .p-button-warning, .p-button-danger, .p-button-help, .p-button-contrast)) {
+        color: var(--primary-foreground);
+        background: var(--primary);
+        border-color: var(--primary);
+    }
+
+    html[data-atlas-theme] :where(.p-button.p-button-text, .p-button.p-button-outlined, .p-button.p-button-link) {
+        color: var(--link);
+    }
+
+    html[data-atlas-theme] :where(.p-button.p-button-danger.p-button-text, .p-button.p-button-danger.p-button-outlined) {
+        color: var(--danger-text);
+    }
+
+    html[data-atlas-theme] :where(.p-button.p-button-info:not(.p-button-text, .p-button-outlined, .p-button-link)) {
+        color: var(--primary-foreground);
+        background: var(--primary);
+        border-color: var(--primary);
+    }
+
+    html[data-atlas-theme] :where(.p-button.p-button-text, .p-button.p-button-outlined):enabled:hover {
+        background: var(--accent);
+    }
+
+    html[data-atlas-theme] :where(.p-inputswitch) {
+        min-inline-size: 3rem;
+        min-block-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    html[data-atlas-theme] :where(.p-inputswitch .p-inputswitch-slider) {
+        background: var(--input);
+    }
+
+    html[data-atlas-theme] :where(.p-inputswitch.p-highlight .p-inputswitch-slider) {
+        background: var(--primary);
+    }
+
+    html[data-atlas-theme] :where(.p-inputswitch.p-highlight .p-inputswitch-slider)::before {
+        background: var(--primary-foreground);
+    }
+
+    html[data-atlas-theme] :where(.p-inputswitch input:focus-visible + .p-inputswitch-slider) {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    html[data-atlas-theme] :where(.p-dialog, .p-dropdown-panel, .p-multiselect-panel, .p-menu) {
+        max-inline-size: calc(100dvw - 2rem);
+        color: var(--foreground);
+        background: var(--popover);
+        border-color: var(--border);
+        border-radius: .75rem;
+        box-shadow: var(--atlas-shadow);
+    }
+
+    html[data-atlas-theme] :where(.p-dialog-header, .p-dialog-content, .p-dialog-footer) {
+        color: var(--foreground);
+        background: var(--popover);
+    }
+
+    html[data-atlas-theme] :where(.p-dialog-header-close) {
+        min-inline-size: 2rem;
+        min-block-size: 2rem;
+        color: var(--foreground);
+    }
+
+    html[data-atlas-theme] :where(.p-datatable) {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        border: 1px solid var(--border);
+        border-radius: .75rem;
+    }
+
+    html[data-atlas-theme] :where(.p-datatable-wrapper, .p-treetable-wrapper) {
+        max-inline-size: 100%;
+        overflow-x: auto;
+        border-radius: inherit;
+    }
+
+    html[data-atlas-theme] .p-datatable-wrapper:focus-visible {
+        outline-offset: -3px;
+    }
+
+    html[data-atlas-theme] :where(.p-datatable-header, .p-datatable-thead > tr > th, .p-treetable-thead > tr > th) {
+        color: var(--foreground);
+        background: var(--muted);
+        border-color: var(--border);
+    }
+
+    html[data-atlas-theme] :where(.p-datatable-tbody > tr, .p-treetable-tbody > tr, .p-paginator) {
+        color: var(--foreground);
+        background: var(--card);
+        border-color: var(--border);
+    }
+
+    html[data-atlas-theme] :where(.p-datatable-tbody > tr > td, .p-treetable-tbody > tr > td) {
+        border-color: var(--border);
+    }
+
+    html[data-atlas-theme] :where(.p-datatable.p-datatable-striped .p-datatable-tbody > tr:nth-child(even):not(.p-highlight)) {
+        background: var(--muted);
+    }
+
+    html[data-atlas-theme] :where(.p-datatable-tbody > tr.p-highlight, .p-paginator .p-highlight, .p-dropdown-item.p-highlight, .p-multiselect-item.p-highlight) {
+        color: var(--foreground);
+        background: var(--accent);
+    }
+
+    html[data-atlas-theme] :where(.p-paginator .p-paginator-current, .p-paginator button:not(:disabled)) {
+        color: var(--foreground);
+    }
+
+    html[data-atlas-theme] :where(.p-datatable-emptymessage) {
+        color: var(--muted-foreground);
+    }
+
+    html[data-atlas-theme] :where(.p-tag.p-tag-success) {
+        color: var(--success-text);
+        background: var(--success-surface);
+    }
+
+    html[data-atlas-theme] :where(.p-tag.p-tag-warning) {
+        color: var(--warning-text);
+        background: var(--warning-surface);
+    }
+
+    html[data-atlas-theme] :where(.p-tag.p-tag-danger) {
+        color: var(--danger-text);
+        background: var(--danger-surface);
+    }
+
+    html[data-atlas-theme] :where(.p-tag:not(.p-tag-success, .p-tag-warning, .p-tag-danger, .p-tag-contrast)) {
+        color: var(--link);
+        background: var(--accent);
+    }
+}

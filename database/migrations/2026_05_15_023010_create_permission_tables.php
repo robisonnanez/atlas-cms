@@ -4,11 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/** Migración que gestiona las tablas de roles, permisos y sus asignaciones. */
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+    /** Aplica la estructura de base de datos para las tablas de roles, permisos y sus asignaciones. */
     public function up(): void
     {
         $teams = config('permission.teams');
@@ -119,9 +118,7 @@ return new class extends Migration
             ->forget(config('permission.cache.key'));
     }
 
-    /**
-     * Reverse the migrations.
-     */
+    /** Revierte los cambios de esta migración en las tablas de roles, permisos y sus asignaciones. */
     public function down(): void
     {
         $tableNames = config('permission.table_names');

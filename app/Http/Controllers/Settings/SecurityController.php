@@ -12,8 +12,10 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Laravel\Fortify\Features;
 
+/** Administra las opciones de contraseña y segundo factor de la cuenta. */
 class SecurityController extends Controller implements HasMiddleware
 {
+    /** Define cuándo se requiere confirmar la contraseña para ver opciones sensibles. */
     public static function middleware(): array
     {
         return Features::canManageTwoFactorAuthentication()
@@ -22,6 +24,7 @@ class SecurityController extends Controller implements HasMiddleware
                 : [];
     }
 
+    /** Prepara la pantalla de seguridad con el estado del segundo factor. */
     public function edit(TwoFactorAuthenticationRequest $request): Response
     {
         $props = [
@@ -38,6 +41,7 @@ class SecurityController extends Controller implements HasMiddleware
         return Inertia::render('settings/security', $props);
     }
 
+    /** Valida y guarda una nueva contraseña. */
     public function update(PasswordUpdateRequest $request): RedirectResponse
     {
         $request->user()->update([

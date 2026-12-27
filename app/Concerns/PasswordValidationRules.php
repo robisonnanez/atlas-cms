@@ -5,12 +5,14 @@ namespace App\Concerns;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rules\Password;
 
+/** Reúne las reglas de contraseña que reutilizan los flujos de cuentas. */
 trait PasswordValidationRules
 {
     /**
-     * Get the validation rules used to validate passwords.
+     * Devuelve las reglas de validación y confirmación de una contraseña nueva.
      *
      * @return array<int, ValidationRule|array<mixed>|string>
+     *
      */
     protected function passwordRules(): array
     {
@@ -18,9 +20,10 @@ trait PasswordValidationRules
     }
 
     /**
-     * Get the validation rules used to validate the current password.
+     * Exige que la contraseña actual sea la que corresponde a la sesión.
      *
      * @return array<int, ValidationRule|array<mixed>|string>
+     *
      */
     protected function currentPasswordRules(): array
     {

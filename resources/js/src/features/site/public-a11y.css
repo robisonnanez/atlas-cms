@@ -1,0 +1,96 @@
+.atlas-public {
+    --site-accent-ink: var(--site-accent);
+    background: radial-gradient(circle at top, #eff6ff, #f8fafc 35%, #fff);
+    color: #0f172a;
+}
+
+@media (prefers-color-scheme: dark) {
+    .atlas-public {
+        --site-accent-ink: var(--site-accent-dark);
+        background: radial-gradient(circle at top, #182842, #101c31 35%, #020617);
+        color: #f1f5f9;
+    }
+
+    /* Los encabezados de los fragmentos editoriales no tienen fondo propio. */
+    .atlas-public .atlas-editorial-content > .space-y-12 > .space-y-3 > h1,
+    .atlas-public .atlas-editorial-content > .space-y-16 > section.space-y-8 > div:first-child h2 {
+        color: #f8fafc;
+    }
+
+    .atlas-public .atlas-editorial-content > .space-y-12 > .space-y-3 > p,
+    .atlas-public .atlas-editorial-content > .space-y-16 > section.space-y-8 > div:first-child p {
+        color: #cbd5e1;
+    }
+
+    .atlas-public .atlas-editorial-content > .space-y-16 > section.space-y-8 > div:first-child .text-sky-700 {
+        color: #7dd3fc;
+    }
+
+    .atlas-public .atlas-position-banner .atlas-module-featured_posts .atlas-module-title {
+        color: #0f172a;
+    }
+}
+
+.atlas-public-skip {
+    position: fixed;
+    inset-block-start: .5rem;
+    inset-inline-start: .5rem;
+    z-index: 100;
+    transform: translateY(-200%);
+    border-radius: .5rem;
+    background: #fff;
+    color: #102033;
+    padding: .75rem 1rem;
+}
+
+.atlas-public-skip:focus-visible {
+    transform: none;
+}
+
+.atlas-public :focus-visible {
+    outline: 2px solid #0670bf;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px #fff;
+}
+
+.atlas-public #atlas-public-main {
+    scroll-margin-block-start: 1rem;
+}
+
+.atlas-public .atlas-editorial-content :where(iframe, video, audio, img) {
+    max-inline-size: 100%;
+}
+
+.atlas-public :where(.atlas-editorial-content :is(p, figcaption, td, th, li), main :is(h2, h3)) a[href],
+.atlas-public main a[href]:has(> :is(h2, h3)) {
+    text-decoration: underline;
+    text-underline-offset: .15em;
+}
+
+.atlas-public .atlas-editorial-content section.text-white .font-extrabold.text-indigo-400 {
+    color: #c7d2fe;
+    overflow-wrap: anywhere;
+}
+
+.atlas-public .atlas-editorial-content h1 .bg-clip-text.text-transparent {
+    background: none;
+    color: #bae6fd;
+}
+
+.atlas-public .atlas-editorial-content :where(p, figcaption, td, th, li) {
+    overflow-wrap: anywhere;
+}
+
+.atlas-public .atlas-content-table {
+    max-inline-size: 100%;
+    overflow-x: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas-public *, .atlas-public *::before, .atlas-public *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}

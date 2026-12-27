@@ -11,8 +11,10 @@ use App\Models\Setting;
 use App\Models\Theme;
 use Illuminate\Database\Seeder;
 
+/** Prepara los datos base de catálogo y navegación del CMS. */
 class AtlasCmsSeeder extends Seeder
 {
+    /** Aplica la configuración, roles y contenido inicial que necesita Atlas. */
     public function run(): void
     {
         Setting::query()->updateOrCreate(
