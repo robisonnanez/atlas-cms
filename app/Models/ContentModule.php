@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/** Representa un bloque configurable asignado a una posición del tema. */
 class ContentModule extends Model
 {
     use HasFactory, LogsActivity;
@@ -28,6 +29,7 @@ class ContentModule extends Model
         'custom_classes',
     ];
 
+    /** Define cómo Eloquent convierte los atributos al leerlos y guardarlos. */
     protected function casts(): array
     {
         return [
@@ -39,6 +41,7 @@ class ContentModule extends Model
         ];
     }
 
+    /** Define qué campos del modelo registra el historial de actividad. */
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
@@ -47,16 +50,19 @@ class ContentModule extends Model
             ->logOnlyDirty();
     }
 
+    /** Limita la consulta a módulos habilitados. */
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
     }
 
+    /** Selecciona módulos que corresponden a la posición indicada. */
     public function scopeForPosition(Builder $query, string $position): Builder
     {
         return $query->where('position', $position);
     }
 
+    /** Selecciona módulos aplicables al tema indicado. */
     public function scopeForTheme(Builder $query, ?string $themeSlug): Builder
     {
         return $query->where(function (Builder $q) use ($themeSlug) {
@@ -65,11 +71,13 @@ class ContentModule extends Model
         });
     }
 
+    /** Aplica el orden que seguirán los módulos en la vista. */
     public function scopeOrdered(Builder $query): Builder
     {
         return $query->orderBy('order')->orderBy('id');
     }
 
+    /** Relaciona el módulo con el menú que utiliza cuando corresponde. */
     public function menu(): BelongsTo
     {
         return $this->belongsTo(CmsMenu::class, 'content->menu_id');

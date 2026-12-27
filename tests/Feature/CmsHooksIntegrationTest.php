@@ -1,14 +1,14 @@
 <?php
 
-use App\Domain\Content\Contracts\ContentRendererContract;
-use App\Domain\Menus\Contracts\MenuResolverContract;
+use Atlas\Content\Domain\Contracts\ContentRendererContract;
+use Atlas\Menus\Domain\Contracts\MenuResolverContract;
 use App\Models\CmsMenu;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Setting;
 use App\Models\Theme;
-use App\Support\Cms\CmsHookManager;
-use App\Support\Cms\ThemeManager;
+use Atlas\Plugins\Application\CmsHookManager;
+use Atlas\Themes\Infrastructure\ThemeManager;
 
 it('allows plugins to intercept and render custom block types in ContentRenderer', function () {
     /** @var CmsHookManager $hooks */

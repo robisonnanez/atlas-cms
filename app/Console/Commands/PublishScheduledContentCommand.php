@@ -6,12 +6,14 @@ use App\Models\Page;
 use App\Models\Post;
 use Illuminate\Console\Command;
 
+/** Ejecuta la revisión programada de fechas de publicación y vencimiento. */
 class PublishScheduledContentCommand extends Command
 {
     protected $signature = 'atlas:publish-scheduled';
 
     protected $description = 'Publica automáticamente las páginas y entradas programadas cuya fecha de publicación haya llegado';
 
+    /** Aplica las transiciones que correspondan a contenido programado o vencido y reporta el resultado. */
     public function handle(): int
     {
         $now = now();

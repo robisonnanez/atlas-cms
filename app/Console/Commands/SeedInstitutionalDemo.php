@@ -16,12 +16,14 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
+/** Prepara el contenido de demostración institucional del CMS desde Artisan. */
 class SeedInstitutionalDemo extends Command
 {
     protected $signature = 'atlas:seed-institutional-demo';
 
     protected $description = 'Carga una demo institucional tipo colegio con paginas, menu, media y portada publica.';
 
+    /** Prepara los datos de demostración en una transacción y comunica el resultado en la consola. */
     public function handle(): int
     {
         $user = User::query()->first();

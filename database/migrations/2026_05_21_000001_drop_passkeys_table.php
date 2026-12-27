@@ -4,8 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/** Migración que gestiona la eliminación de la tabla histórica de llaves de acceso. */
 return new class extends Migration
 {
+    /** Elimina la tabla histórica de llaves de acceso. */
     public function up(): void
     {
         if (Schema::hasTable('passkeys')) {
@@ -13,6 +15,7 @@ return new class extends Migration
         }
     }
 
+    /** Vuelve a crear la tabla de llaves de acceso para revertir su eliminación. */
     public function down(): void
     {
         Schema::create('passkeys', function (Blueprint $table): void {

@@ -4,11 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/** Migración que gestiona las tablas de usuarios, restablecimiento de contraseñas y sesiones. */
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+    /** Aplica la estructura de base de datos para las tablas de usuarios, restablecimiento de contraseñas y sesiones. */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
@@ -38,9 +37,7 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
+    /** Revierte los cambios de esta migración en las tablas de usuarios, restablecimiento de contraseñas y sesiones. */
     public function down(): void
     {
         Schema::dropIfExists('users');

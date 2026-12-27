@@ -12,8 +12,10 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/** Administra menús públicos y su jerarquía de enlaces. */
 class MenuController extends Controller
 {
+    /** Presenta los menús y sus enlaces para editar la navegación pública. */
     public function index(): Response
     {
         return Inertia::render('admin/menus/index', [
@@ -21,6 +23,7 @@ class MenuController extends Controller
         ]);
     }
 
+    /** Valida y crea un contenedor de navegación. */
     public function store(Request $request): RedirectResponse
     {
         CmsMenu::query()->create($request->validate([
@@ -32,6 +35,7 @@ class MenuController extends Controller
         return back()->with('success', 'Menu created.');
     }
 
+    /** Elimina el menú solicitado. */
     public function destroy(CmsMenu $menu): RedirectResponse
     {
         DB::transaction(function () use ($menu): void {
@@ -42,6 +46,7 @@ class MenuController extends Controller
         return back()->with('success', 'Menu deleted.');
     }
 
+    /** Valida un enlace nuevo y lo incorpora al menú. */
     public function storeItem(Request $request, CmsMenu $menu): RedirectResponse
     {
         $data = $request->validate([
@@ -60,6 +65,7 @@ class MenuController extends Controller
         return back()->with('success', 'Menu item saved.');
     }
 
+    /** Actualiza la etiqueta, el destino y la jerarquía de un enlace. */
     public function updateItem(Request $request, MenuItem $item): RedirectResponse
     {
         $data = $request->validate([
@@ -78,6 +84,7 @@ class MenuController extends Controller
         return back()->with('success', 'Menu item updated.');
     }
 
+    /** Retira el enlace y sube sus hijos al nivel raíz. */
     public function destroyItem(MenuItem $item): RedirectResponse
     {
         DB::transaction(function () use ($item): void {
@@ -88,6 +95,7 @@ class MenuController extends Controller
         return back()->with('success', 'Menu item deleted.');
     }
 
+    /** Comprueba los identificadores del menú y guarda su orden lineal. */
     public function reorderItems(Request $request, CmsMenu $menu): RedirectResponse
     {
         $data = $request->validate([
@@ -111,6 +119,7 @@ class MenuController extends Controller
         return back()->with('success', 'Menu order updated.');
     }
 
+    /** Verifica que el árbol recibido contiene los enlaces del menú y guarda la jerarquía en una transacción. */
     public function updateTree(Request $request, CmsMenu $menu): RedirectResponse
     {
         $nodes = collect($request->input('tree', []));
@@ -132,6 +141,7 @@ class MenuController extends Controller
         return back()->with('success', 'Menu hierarchy updated.');
     }
 
+    /** Actualiza el padre y el orden de cada enlace respetando la profundidad máxima. */
     protected function persistTree(Collection $nodes, ?int $parentId, int $depth, int $sortBase): void
     {
         abort_if($depth > 4, 422, 'Atlas menus currently support up to 4 levels.');
@@ -151,6 +161,7 @@ class MenuController extends Controller
         }
     }
 
+    /** Reúne los identificadores enviados para contrastarlos con los enlaces existentes. */
     protected function flattenSubmittedTree(Collection $nodes): Collection
     {
         return $nodes->flatMap(function ($node) {
@@ -161,6 +172,7 @@ class MenuController extends Controller
         })->filter();
     }
 
+    /** Comprueba que la nueva relación no introduce ciclos ni supera el nivel permitido. */
     protected function assertHierarchyIsValid(int $menuId, ?int $parentId, ?MenuItem $currentItem): void
     {
         $items = MenuItem::query()
@@ -186,6 +198,7 @@ class MenuController extends Controller
         abort_if(($resultingDepth - 1) + $branchDepth > 4, 422, 'Atlas menus currently support up to 4 levels.');
     }
 
+    /** Mide el nivel de un enlace recorriendo sus antecesores. */
     protected function nodeDepth(int $itemId, Collection $items): int
     {
         $depth = 1;
@@ -199,6 +212,7 @@ class MenuController extends Controller
         return $depth;
     }
 
+    /** Calcula la altura de la rama que se mueve junto con un enlace. */
     protected function subtreeDepth(int $itemId, Collection $items): int
     {
         $children = $items->filter(fn (MenuItem $item) => $item->parent_id === $itemId);
@@ -210,6 +224,7 @@ class MenuController extends Controller
         return 1 + $children->map(fn (MenuItem $item) => $this->subtreeDepth($item->id, $items))->max();
     }
 
+    /** Obtiene los identificadores que descienden de un enlace. */
     protected function descendantIds(int $itemId, Collection $items): array
     {
         $children = $items->filter(fn (MenuItem $item) => $item->parent_id === $itemId);

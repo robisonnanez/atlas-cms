@@ -5,12 +5,14 @@ namespace App\Console\Commands;
 use App\Models\ScheduledTask;
 use Illuminate\Console\Command;
 
+/** Ejecuta tareas del CMS cuyo horario ya se cumplió. */
 class RunScheduledTasksCommand extends Command
 {
     protected $signature = 'atlas:run-scheduled-tasks {--task= : ID de la tarea específica a ejecutar}';
 
     protected $description = 'Ejecuta las tareas programadas registradas en la base de datos de Atlas CMS';
 
+    /** Selecciona las tareas pendientes según su horario y registra el resultado de su ejecución. */
     public function handle(): int
     {
         $taskId = $this->option('task');

@@ -2,18 +2,21 @@
 
 namespace Modules\Plugins\SeoPlus;
 
-use App\Support\Cms\CmsHookManager;
+use Atlas\Plugins\Application\CmsHookManager;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\ServiceProvider;
 use Modules\Plugins\SeoPlus\Services\SeoEnhancer;
 
+/** Integra SEO Plus con la construcción de metadatos y el ciclo de publicación del CMS. */
 class PluginServiceProvider extends ServiceProvider
 {
+    /** Registra el servicio encargado de aplicar la configuración de SEO Plus. */
     public function register(): void
     {
         $this->app->singleton(SeoEnhancer::class);
     }
 
+    /** Conecta rutas y filtros SEO e invalida el sitemap cuando cambia el contenido. */
     public function boot(): void
     {
         $routesPath = __DIR__.'/../routes/web.php';

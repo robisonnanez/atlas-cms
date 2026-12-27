@@ -8,7 +8,10 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
+ * Genera cuentas de prueba para los casos de autenticación y usuarios.
+ *
  * @extends Factory<User>
+ *
  */
 class UserFactory extends Factory
 {
@@ -18,9 +21,10 @@ class UserFactory extends Factory
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
+     * Devuelve los atributos por defecto para una cuenta de prueba.
      *
      * @return array<string, mixed>
+     *
      */
     public function definition(): array
     {
@@ -37,9 +41,7 @@ class UserFactory extends Factory
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
+    /** Prepara una cuenta con correo pendiente de verificación. */
     public function unverified(): static
     {
         return $this->state(fn (array $attributes) => [
@@ -47,9 +49,7 @@ class UserFactory extends Factory
         ]);
     }
 
-    /**
-     * Indicate that the model has two-factor authentication configured.
-     */
+    /** Prepara una cuenta con segundo factor configurado para pruebas. */
     public function withTwoFactor(): static
     {
         return $this->state(fn (array $attributes) => [

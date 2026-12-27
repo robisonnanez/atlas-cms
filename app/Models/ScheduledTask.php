@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Support\Cms\CmsHookManager;
+use Atlas\Plugins\Application\CmsHookManager;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,6 +11,7 @@ use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 use Throwable;
 
+/** Representa una tarea ejecutable y el horario con el que se programa. */
 class ScheduledTask extends Model
 {
     use LogsActivity;
@@ -27,6 +28,7 @@ class ScheduledTask extends Model
         'last_output',
     ];
 
+    /** Define cómo Eloquent convierte los atributos al leerlos y guardarlos. */
     protected function casts(): array
     {
         return [
@@ -36,6 +38,7 @@ class ScheduledTask extends Model
         ];
     }
 
+    /** Define qué campos del modelo registra el historial de actividad. */
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
@@ -44,16 +47,19 @@ class ScheduledTask extends Model
             ->logOnlyDirty();
     }
 
+    /** Devuelve las ejecuciones de la tarea desde la más reciente. */
     public function runs(): HasMany
     {
         return $this->hasMany(ScheduledTaskRun::class)->latest('started_at');
     }
 
+    /** Filtra tareas habilitadas para su ejecución. */
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
     }
 
+    /** Ejecuta la tarea, registra su salida y actualiza las fechas de programación. */
     public function execute(): ScheduledTaskRun
     {
         $startedAt = now();

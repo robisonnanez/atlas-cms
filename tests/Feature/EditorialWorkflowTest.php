@@ -4,7 +4,7 @@ use App\Models\Page;
 use App\Models\Permission;
 use App\Models\Post;
 use App\Models\User;
-use App\Support\Cms\CmsHookManager;
+use Atlas\Plugins\Application\CmsHookManager;
 use Illuminate\Support\Facades\Artisan;
 use Spatie\Activitylog\Models\Activity;
 

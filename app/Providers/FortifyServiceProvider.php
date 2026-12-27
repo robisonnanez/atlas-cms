@@ -17,13 +17,16 @@ use Laravel\Fortify\Fortify;
 use Modules\Plugins\AtlasOAuthConnect\Support\OAuthProviderRegistry;
 use Throwable;
 
+/** Adapta las pantallas, acciones y límites de autenticación de Fortify a Atlas. */
 class FortifyServiceProvider extends ServiceProvider
 {
+    /** Registra los servicios de autenticación que utiliza el proveedor. */
     public function register(): void
     {
         //
     }
 
+    /** Conecta las acciones, pantallas y límites de Fortify. */
     public function boot(): void
     {
         $this->configureActions();
@@ -31,12 +34,14 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureRateLimiting();
     }
 
+    /** Asocia las acciones de registro, perfil y contraseña con las implementaciones del CMS. */
     private function configureActions(): void
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
     }
 
+    /** Indica a Fortify qué páginas de Inertia debe mostrar en cada flujo. */
     private function configureViews(): void
     {
         Fortify::loginView(function (Request $request) {
@@ -47,6 +52,7 @@ class FortifyServiceProvider extends ServiceProvider
                 'canResetPassword' => Features::enabled(Features::resetPasswords()),
                 'canRegister' => Features::enabled(Features::registration()),
                 'status' => $request->session()->get('status'),
+                'oauthMessage' => $request->session()->get('oauth_message'),
                 'oauthProviders' => $this->resolveOAuthProviders(),
             ]);
         });
@@ -71,6 +77,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::confirmPasswordView(fn () => Inertia::render('auth/confirm-password'));
     }
 
+    /** Obtiene los proveedores externos que deben aparecer como opciones de inicio de sesión. */
     private function resolveOAuthProviders(): array
     {
         try {
@@ -102,6 +109,7 @@ class FortifyServiceProvider extends ServiceProvider
         }
     }
 
+    /** Define los límites de solicitudes de autenticación. */
     private function configureRateLimiting(): void
     {
         RateLimiter::for('two-factor', function (Request $request) {

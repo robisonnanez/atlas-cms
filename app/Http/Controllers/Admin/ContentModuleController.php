@@ -2,24 +2,27 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Domain\Modules\Contracts\ContentModuleManagerContract;
+use Atlas\Modules\Domain\Contracts\ContentModuleManagerContract;
 use App\Http\Controllers\Controller;
 use App\Models\CmsMenu;
 use App\Models\ContentModule;
 use App\Models\Page;
-use App\Support\Cms\ThemeManager;
+use Atlas\Themes\Infrastructure\ThemeManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/** Administra módulos colocados en las posiciones del tema público. */
 class ContentModuleController extends Controller
 {
+    /** Recibe el gestor de módulos que describe sus tipos y posiciones. */
     public function __construct(
         protected ContentModuleManagerContract $moduleManager,
         protected ThemeManager $themeManager,
     ) {}
 
+    /** Prepara el listado de módulos, filtros, asignaciones y opciones del tema. */
     public function index(Request $request): Response
     {
         $position = $request->query('position');
@@ -57,6 +60,7 @@ class ContentModuleController extends Controller
         ]);
     }
 
+    /** Valida y guarda un módulo nuevo. */
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -82,6 +86,7 @@ class ContentModuleController extends Controller
             ->with('success', "Módulo «{$module->title}» creado exitosamente.");
     }
 
+    /** Actualiza la configuración, la posición y las reglas de asignación del módulo. */
     public function update(Request $request, ContentModule $contentModule): RedirectResponse
     {
         $data = $request->validate([
@@ -103,6 +108,7 @@ class ContentModuleController extends Controller
             ->with('success', "Módulo «{$contentModule->title}» actualizado exitosamente.");
     }
 
+    /** Retira el módulo del catálogo. */
     public function destroy(ContentModule $contentModule): RedirectResponse
     {
         $title = $contentModule->title;
@@ -112,6 +118,7 @@ class ContentModuleController extends Controller
             ->with('success', "Módulo «{$title}» eliminado.");
     }
 
+    /** Invierte el estado de activación del módulo. */
     public function toggle(ContentModule $contentModule): RedirectResponse
     {
         $contentModule->update(['is_active' => ! $contentModule->is_active]);
@@ -119,6 +126,21 @@ class ContentModuleController extends Controller
         return back()->with('success', $contentModule->is_active ? 'Módulo activado.' : 'Módulo desactivado.');
     }
 
+    /** Copia la configuración en un módulo independiente. */
+    public function duplicate(ContentModule $contentModule): RedirectResponse
+    {
+        $newOrder = (ContentModule::query()->where('position', $contentModule->position)->max('order') ?? $contentModule->order) + 1;
+        $replica = $contentModule->replicate();
+        $replica->title = $contentModule->title . ' (Copia)';
+        $replica->order = $newOrder;
+        $replica->is_active = false;
+        $replica->save();
+
+        return redirect()->route('admin.content-modules.index')
+            ->with('success', "Módulo duplicado como «{$replica->title}».");
+    }
+
+    /** Valida y guarda el nuevo orden y posición de los módulos enviados. */
     public function reorder(Request $request): RedirectResponse
     {
         $data = $request->validate([

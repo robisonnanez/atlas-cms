@@ -7,8 +7,10 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+/** Aplica las redirecciones configuradas para URLs del sitio. */
 class HandleRedirects
 {
+    /** Busca una regla aplicable, registra su uso y devuelve la redirección o continúa. */
     public function handle(Request $request, Closure $next): Response
     {
         // Solo interceptar peticiones GET y HEAD para redirecciones de navegación

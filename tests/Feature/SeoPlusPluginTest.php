@@ -5,8 +5,8 @@ use App\Models\Page;
 use App\Models\Plugin;
 use App\Models\Post;
 use App\Models\Setting;
-use App\Support\Cms\CmsHookManager;
-use App\Support\Cms\SeoMetadataBuilder;
+use Atlas\Plugins\Application\CmsHookManager;
+use Atlas\Content\Application\SeoMetadataBuilder;
 use Illuminate\Support\Facades\Cache;
 use Modules\Plugins\SeoPlus\PluginServiceProvider;
 
@@ -70,7 +70,7 @@ it('renders sitemap.xml with home, published pages, posts and categories', funct
         ->toContain('/pagina-publica')
         ->not->toContain('/borrador-oculto')
         ->toContain('/blog/primer-post-seo')
-        ->toContain('/blog/category/tecnologia');
+        ->toContain(route('category.show', ['category' => 'tecnologia'], absolute: false));
 
     expect(Cache::has('atlas_sitemap_xml'))->toBeTrue();
 });
@@ -119,7 +119,33 @@ it('enhances SEO metadata with OpenGraph, Twitter and Schema.org via hook', func
     expect($meta['og']['title'])->toBe('Acerca de Nosotros | '.config('app.name'));
     expect($meta['og']['description'])->toBe('Conoce nuestra historia y valores');
     expect($meta['og']['image'])->toBe('https://example.com/og-default.jpg');
+    expect($meta['twitter']['title'])->toBe('Acerca de Nosotros | '.config('app.name'));
     expect($meta['twitter']['card'])->toBe('summary_large_image');
     expect($meta['schema']['@context'])->toBe('https://schema.org');
     expect($meta['schema']['@type'])->toBe('WebPage');
+});
+
+it('uses the configured site identity and does not duplicate an existing SEO Plus suffix', function () {
+    Setting::query()->updateOrCreate(
+        ['key' => 'site.identity'],
+        ['value' => ['name' => 'Atlas Editorial'], 'group' => 'site'],
+    );
+
+    $builder = app(SeoMetadataBuilder::class);
+    $meta = $builder->forContent('Contacto');
+    $existing = $builder->forContent('Contacto | Atlas Editorial');
+
+    expect($meta['title'])->toBe('Contacto | Atlas Editorial')
+        ->and($existing['title'])->toBe($meta['title']);
+});
+
+it('keeps the base title when the SEO Plus brand suffix is disabled', function () {
+    Plugin::query()->where('slug', 'seo-plus')->firstOrFail()->update([
+        'settings' => ['append_brand_suffix' => false],
+    ]);
+
+    $meta = app(SeoMetadataBuilder::class)->forContent('Contacto');
+
+    expect($meta['title'])->toBe('Contacto · '.config('app.name'))
+        ->and($meta['og']['title'])->toBe($meta['title']);
 });

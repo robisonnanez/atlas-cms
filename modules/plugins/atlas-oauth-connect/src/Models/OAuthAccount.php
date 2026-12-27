@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/** Representa la vinculación de una cuenta local con un proveedor externo. */
 class OAuthAccount extends Model
 {
     protected $table = 'oauth_accounts';
@@ -33,6 +34,7 @@ class OAuthAccount extends Model
         'refresh_token',
     ];
 
+    /** Devuelve la cuenta de Atlas asociada con la identidad del proveedor. */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

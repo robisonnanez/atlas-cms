@@ -6,10 +6,12 @@ use App\Models\Setting;
 use Illuminate\Support\Facades\Config;
 use Throwable;
 
+/** Lee y guarda las opciones OAuth y las aplica a la configuración activa de Laravel. */
 class OAuthConfig
 {
     protected const SETTINGS_KEY = 'plugin.atlas_oauth_connect';
 
+    /** Aplica los ajustes que necesitan los proveedores en tiempo de ejecución. */
     public static function boot(): void
     {
         foreach (OAuthProviderRegistry::all() as $provider => $meta) {
@@ -22,6 +24,7 @@ class OAuthConfig
         }
     }
 
+    /** Recupera la configuración persistida del proveedor o la opción solicitada. */
     public static function setting(string $key, mixed $default = null): mixed
     {
         try {
@@ -33,6 +36,7 @@ class OAuthConfig
         }
     }
 
+    /** Guarda la configuración OAuth a través del almacén del CMS. */
     public static function saveSetting(string $key, mixed $value): void
     {
         try {
@@ -53,6 +57,7 @@ class OAuthConfig
         }
     }
 
+    /** Indica si se permite crear cuentas desde un proveedor externo. */
     public static function allowAutoRegister(): bool
     {
         return (bool) static::setting('allow_auto_register', true);

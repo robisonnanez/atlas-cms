@@ -8,6 +8,7 @@ type OAuthLoginButtonsProps = {
   providers: OAuthLoginProvider[]
 }
 
+/** Muestra los botones de acceso para los proveedores externos disponibles. */
 export default function OAuthLoginButtons({ providers }: OAuthLoginButtonsProps) {
   if (providers.length === 0) {
     return null

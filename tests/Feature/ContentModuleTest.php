@@ -1,6 +1,6 @@
 <?php
 
-use App\Domain\Modules\Contracts\ContentModuleManagerContract;
+use Atlas\Modules\Domain\Contracts\ContentModuleManagerContract;
 use App\Models\Category;
 use App\Models\CmsMenu;
 use App\Models\ContentModule;
@@ -9,7 +9,7 @@ use App\Models\Page;
 use App\Models\Permission;
 use App\Models\Post;
 use App\Models\User;
-use App\Support\Cms\CmsHookManager;
+use Atlas\Plugins\Application\CmsHookManager;
 use Spatie\Activitylog\Models\Activity;
 
 beforeEach(function () {

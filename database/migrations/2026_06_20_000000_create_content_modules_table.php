@@ -4,8 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/** Migración que gestiona la tabla de módulos configurables de contenido. */
 return new class extends Migration
 {
+    /** Aplica la estructura de base de datos para la tabla de módulos configurables de contenido. */
     public function up(): void
     {
         Schema::create('content_modules', function (Blueprint $table): void {
@@ -27,6 +29,7 @@ return new class extends Migration
         });
     }
 
+    /** Revierte los cambios de esta migración en la tabla de módulos configurables de contenido. */
     public function down(): void
     {
         Schema::dropIfExists('content_modules');

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    {{-- Inline script to detect system dark mode preference and apply it immediately --}}
+    {{-- Aplica la apariencia del sistema antes de mostrar el formulario --}}
     <script>
         (function() {
             const appearance = '{{ $appearance ?? "system" }}';
@@ -133,6 +133,7 @@
 </div>
 
 <script>
+    // Conecta los eventos del formulario cuando ya existe en el documento.
     document.addEventListener('DOMContentLoaded', function() {
         const form = document.getElementById('authorizeForm');
         const button = document.getElementById('authorizeButton');
@@ -140,15 +141,15 @@
         const loadingSpinner = document.getElementById('loadingSpinner');
 
         form.addEventListener('submit', function(e) {
-            // Show loading state...
+            // Evita un segundo envío y muestra que la autorización está en curso.
             button.disabled = true;
             authorizeText.textContent = 'Authorizing...';
             loadingSpinner.classList.remove('hidden');
 
-            // After form submission, watch for redirect and close window...
+            // Espera la redirección del formulario antes de cerrar la ventana.
             setTimeout(function() {
                 const checkRedirect = setInterval(function() {
-                    // If URL changed or we have OAuth params, redirect happened...
+                    // Considera terminado el flujo cuando cambia la ruta o aparecen parámetros de respuesta.
                     if (!window.location.href.includes('/oauth/authorize') ||
                         window.location.search.includes('code=') ||
                         window.location.search.includes('error=')) {
@@ -157,7 +158,7 @@
                     }
                 }, 100);
 
-                // Fallback: Close after five seconds...
+                // Cierra la ventana si la comprobación sigue pendiente al cabo de cinco segundos.
                 setTimeout(function() {
                     clearInterval(checkRedirect);
                     window.close();
@@ -165,7 +166,7 @@
             }, 200);
         });
 
-        // Handle cancel button...
+        // Cierra la ventana después de enviar el formulario de cancelación.
         const cancelForm = document.querySelector('form[method="POST"]:has(input[name="_method"][value="DELETE"])');
         if (cancelForm) {
             cancelForm.addEventListener('submit', function(e) {

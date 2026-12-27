@@ -2,10 +2,11 @@
 
 namespace App\Models\Concerns;
 
-use App\Support\Cms\CmsHookManager;
+use Atlas\Plugins\Application\CmsHookManager;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 
+/** Centraliza los estados editoriales y las consultas de publicación. */
 trait HasPublishingState
 {
     public const STATUS_DRAFT = 'draft';
@@ -18,6 +19,7 @@ trait HasPublishingState
 
     public const STATUS_ARCHIVED = 'archived';
 
+    /** Enumera los estados que puede adoptar un contenido. */
     public static function allowedStatuses(): array
     {
         return [
@@ -29,6 +31,7 @@ trait HasPublishingState
         ];
     }
 
+    /** Selecciona contenido publicado según su estado y las fechas de vigencia. */
     public function scopePublished(Builder $query): Builder
     {
         return $query->where(function (Builder $builder) {
@@ -46,31 +49,37 @@ trait HasPublishingState
         });
     }
 
+    /** Selecciona los borradores. */
     public function scopeDraft(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_DRAFT);
     }
 
+    /** Selecciona contenido que espera revisión. */
     public function scopeInReview(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_IN_REVIEW);
     }
 
+    /** Selecciona contenido programado para publicar. */
     public function scopeScheduled(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_SCHEDULED);
     }
 
+    /** Selecciona contenido archivado. */
     public function scopeArchived(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_ARCHIVED);
     }
 
+    /** Aplica a la consulta el estado editorial solicitado. */
     public function scopeWithStatus(Builder $query, string $status): Builder
     {
         return $query->where('status', $status);
     }
 
+    /** Indica si el contenido tiene estado publicado. */
     public function isPublished(): bool
     {
         if ($this->status === self::STATUS_PUBLISHED) {
@@ -84,26 +93,31 @@ trait HasPublishingState
         return false;
     }
 
+    /** Indica si el contenido sigue como borrador. */
     public function isDraft(): bool
     {
         return $this->status === self::STATUS_DRAFT;
     }
 
+    /** Indica si el contenido se encuentra en revisión. */
     public function isInReview(): bool
     {
         return $this->status === self::STATUS_IN_REVIEW;
     }
 
+    /** Indica si el contenido está programado. */
     public function isScheduled(): bool
     {
         return $this->status === self::STATUS_SCHEDULED;
     }
 
+    /** Indica si el contenido está archivado. */
     public function isArchived(): bool
     {
         return $this->status === self::STATUS_ARCHIVED;
     }
 
+    /** Guarda una transición permitida y ajusta los datos de publicación. */
     public function transitionTo(string $newStatus, ?CarbonInterface $publishedAt = null): self
     {
         if (! in_array($newStatus, self::allowedStatuses(), true)) {

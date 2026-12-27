@@ -6,8 +6,10 @@ use App\Models\CustomField;
 use App\Models\CustomFieldValue;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
+/** Añade almacenamiento y consulta de campos personalizados a páginas y entradas. */
 trait HasCustomFields
 {
+    /** Relaciona el contenido con los valores registrados para sus campos personalizados. */
     public function customFieldValues(): MorphMany
     {
         return $this->morphMany(CustomFieldValue::class, 'fieldable');
@@ -107,6 +109,7 @@ trait HasCustomFields
                 'name' => $field->name,
                 'slug' => $field->slug,
                 'type' => $field->type,
+                'group_name' => $field->group_name ?? 'General',
                 'value' => $val,
             ];
         }

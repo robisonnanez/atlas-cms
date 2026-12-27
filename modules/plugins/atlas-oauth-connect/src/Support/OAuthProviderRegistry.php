@@ -2,8 +2,10 @@
 
 namespace Modules\Plugins\AtlasOAuthConnect\Support;
 
+/** Enumera los proveedores externos compatibles con el plugin. */
 class OAuthProviderRegistry
 {
+    /** Devuelve las definiciones disponibles de los proveedores. */
     public static function all(): array
     {
         return [
@@ -19,11 +21,13 @@ class OAuthProviderRegistry
         ];
     }
 
+    /** Busca una definición a partir de su identificador. */
     public static function get(string $provider): ?array
     {
         return static::all()[$provider] ?? null;
     }
 
+    /** Filtra las definiciones que están habilitadas en la configuración. */
     public static function enabled(): array
     {
         return collect(static::all())

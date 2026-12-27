@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Domain\Content\Contracts\ContentRendererContract;
+use Atlas\Content\Domain\Contracts\ContentRendererContract;
 use App\Http\Controllers\Controller;
 use App\Models\CustomField;
 use App\Models\Media;
@@ -10,7 +10,8 @@ use App\Models\MediaDirectory;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Revision;
-use App\Support\Cms\CmsHookManager;
+use App\Models\Tag;
+use Atlas\Plugins\Application\CmsHookManager;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,8 +20,10 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
+/** Administra el ciclo editorial de páginas, revisiones y publicación. */
 class PageController extends Controller
 {
+    /** Recibe el renderizador que convierte los bloques de una página en HTML. */
     public function __construct(
         protected ContentRendererContract $renderer,
         protected ?CmsHookManager $hooks = null,
@@ -28,6 +31,7 @@ class PageController extends Controller
         $this->hooks = $hooks ?? app(CmsHookManager::class);
     }
 
+    /** Lista las páginas que se pueden administrar. */
     public function index(): Response
     {
         $status = request()->query('status');
@@ -44,6 +48,7 @@ class PageController extends Controller
         ]);
     }
 
+    /** Prepara un formulario vacío con los recursos y opciones del editor. */
     public function create(): Response
     {
         return Inertia::render('admin/pages/form', [
@@ -52,9 +57,11 @@ class PageController extends Controller
             'editorMedia' => $this->editorMediaPayload(),
             'latestPostsPreview' => $this->latestPostsPreview(),
             'availableCustomFields' => CustomField::query()->active()->forTarget('page')->get(),
+            'tags' => Tag::query()->orderBy('name')->get(),
         ]);
     }
 
+    /** Valida y guarda una página con su contenido, taxonomías y campos adicionales. */
     public function store(Request $request): RedirectResponse
     {
         $payload = $this->hooks->applyFilters('admin.page.before_store', $this->payload($request), $request);
@@ -62,6 +69,10 @@ class PageController extends Controller
         $page = Page::query()->create($payload + [
             'author_id' => $request->user()?->id,
         ]);
+
+        if ($request->has('tag_ids')) {
+            $page->tags()->sync($request->input('tag_ids', []));
+        }
 
         if ($request->has('custom_fields')) {
             $page->syncCustomFields($request->input('custom_fields', []));
@@ -74,14 +85,19 @@ class PageController extends Controller
         return redirect()->route('admin.pages.index')->with('success', 'Página creada correctamente.');
     }
 
+    /** Carga la página y las opciones necesarias para editarla. */
     public function edit(Page $page): Response
     {
+        $page->load('tags:id,name,slug,color');
+
         return Inertia::render('admin/pages/form', [
             'page' => [
                 ...$page->toArray(),
                 'content_json' => $this->editableBlocks($page->content_json, $page->content_html),
                 'custom_fields' => $page->customFieldsPayload(),
+                'tag_ids' => $page->tags->pluck('id')->values()->all(),
             ],
+            'tags' => Tag::query()->orderBy('name')->get(),
             'revisions' => $page->revisions()
                 ->with('author:id,name')
                 ->latest()
@@ -98,11 +114,16 @@ class PageController extends Controller
         ]);
     }
 
+    /** Guarda los cambios editoriales y registra la revisión correspondiente. */
     public function update(Request $request, Page $page): RedirectResponse
     {
         $payload = $this->hooks->applyFilters('admin.page.before_update', $this->payload($request), $page, $request);
 
         $page->update($payload);
+
+        if ($request->has('tag_ids')) {
+            $page->tags()->sync($request->input('tag_ids', []));
+        }
 
         if ($request->has('custom_fields')) {
             $page->syncCustomFields($request->input('custom_fields', []));
@@ -115,6 +136,7 @@ class PageController extends Controller
         return redirect()->route('admin.pages.index')->with('success', 'Página actualizada correctamente.');
     }
 
+    /** Retira la página del CMS. */
     public function destroy(Page $page): RedirectResponse
     {
         $this->hooks->doAction('admin.page.deleting', $page);
@@ -126,6 +148,7 @@ class PageController extends Controller
         return redirect()->route('admin.pages.index')->with('success', 'Página eliminada correctamente.');
     }
 
+    /** Recupera el contenido de una revisión de la página. */
     public function restoreRevision(Request $request, Page $page, Revision $revision): RedirectResponse
     {
         if ($revision->revisable_type !== Page::class || $revision->revisable_id !== $page->id) {
@@ -155,6 +178,7 @@ class PageController extends Controller
         return back()->with('success', 'La página se restauró desde la revisión seleccionada.');
     }
 
+    /** Aplica el cambio de estado editorial solicitado. */
     public function updateStatus(Request $request, Page $page): RedirectResponse
     {
         $data = $request->validate([
@@ -168,6 +192,7 @@ class PageController extends Controller
         return back()->with('success', "El estado de la página cambió a '{$data['status']}'.");
     }
 
+    /** Prepara los datos de la página que necesita el editor. */
     protected function payload(Request $request): array
     {
         $data = $request->validate([
@@ -198,6 +223,7 @@ class PageController extends Controller
         return $data;
     }
 
+    /** Recupera los bloques del editor o adapta contenido guardado en el formato anterior. */
     protected function editableBlocks(?array $blocks, ?string $html): array
     {
         if (! empty($blocks)) {
@@ -214,6 +240,7 @@ class PageController extends Controller
         return [];
     }
 
+    /** Guarda una instantánea de la página para su historial. */
     protected function storeRevision(Page $page, Request $request): void
     {
         Revision::query()->create([
@@ -224,6 +251,7 @@ class PageController extends Controller
         ]);
     }
 
+    /** Prepara directorios y medios que se pueden insertar desde el editor. */
     protected function editorMediaPayload(): array
     {
         return [
@@ -253,6 +281,7 @@ class PageController extends Controller
         ];
     }
 
+    /** Reúne entradas recientes para previsualizar el bloque de publicaciones. */
     protected function latestPostsPreview(): array
     {
         return Post::query()

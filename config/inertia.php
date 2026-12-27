@@ -35,9 +35,7 @@ return [
 
     'pages' => [
 
-        'paths' => [
-            resource_path('js/pages'),
-        ],
+        'paths' => glob(resource_path('js/src/features/*/pages'), GLOB_ONLYDIR) ?: [],
 
         'extensions' => [
             'js',

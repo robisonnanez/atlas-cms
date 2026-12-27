@@ -20,9 +20,11 @@ use App\Http\Controllers\Admin\UserPermissionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\PublicSiteController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+// Pasos públicos del asistente de configuración inicial.
 Route::get('/install', [InstallController::class, 'welcome'])->name('install.welcome');
 Route::get('/install/requirements', [InstallController::class, 'requirements'])->name('install.requirements');
 Route::get('/install/database', [InstallController::class, 'database'])->name('install.database');
@@ -30,13 +32,16 @@ Route::get('/install/admin', [InstallController::class, 'admin'])->name('install
 Route::get('/install/site', [InstallController::class, 'site'])->name('install.site');
 Route::post('/install/finish', [InstallController::class, 'finish'])->name('install.finish');
 
+// El alta pública se bloquea y la ruta presenta un resultado 404.
 Route::any('register', static function () {
     abort(404);
 })->name('register.blocked');
 
+// Pantallas de error que se pueden mostrar fuera del panel autenticado.
 Route::get('/auth/error', static fn () => inertia('auth/error'))->name('auth.error');
 Route::get('/auth/access', static fn () => inertia('auth/access'))->name('auth.access');
 
+// Guarda el idioma elegido en la sesión y vuelve a la página anterior.
 Route::post('/locale', function (Request $request) {
     $data = $request->validate([
         'locale' => ['required', 'in:es,en'],
@@ -47,9 +52,11 @@ Route::post('/locale', function (Request $request) {
     return back();
 })->name('locale.switch');
 
+// Panel reservado a cuentas autenticadas con correo verificado.
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
+    // Agrupa los endpoints del panel y sus restricciones de permiso.
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('pages', [PageController::class, 'index'])->middleware('permission:atlas.pages.view')->name('pages.index');
         Route::get('pages/create', [PageController::class, 'create'])->middleware('permission:atlas.pages.create')->name('pages.create');
@@ -66,10 +73,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('posts/{post}/edit', [PostController::class, 'edit'])->middleware('permission:atlas.posts.edit')->name('posts.edit');
         Route::put('posts/{post}', [PostController::class, 'update'])->middleware('permission:atlas.posts.edit')->name('posts.update');
         Route::delete('posts/{post}', [PostController::class, 'destroy'])->middleware('permission:atlas.posts.delete')->name('posts.destroy');
+        Route::post('posts/{post}/toggle-featured', [PostController::class, 'toggleFeatured'])->middleware('permission:atlas.posts.edit')->name('posts.toggle_featured');
         Route::post('posts/{post}/status', [PostController::class, 'updateStatus'])->middleware('permission:atlas.posts.edit')->name('posts.status');
         Route::post('posts/{post}/revisions/{revision}/restore', [PostController::class, 'restoreRevision'])->middleware('permission:atlas.posts.restore')->name('posts.revisions.restore');
 
         Route::get('categories', [TaxonomyController::class, 'index'])->middleware('permission:atlas.taxonomies.view')->name('taxonomies.index');
+        Route::get('taxonomies', [TaxonomyController::class, 'index'])->middleware('permission:atlas.taxonomies.view');
         Route::post('categories', [TaxonomyController::class, 'storeCategory'])->middleware('permission:atlas.taxonomies.create')->name('categories.store');
         Route::put('categories/{category}', [TaxonomyController::class, 'updateCategory'])->middleware('permission:atlas.taxonomies.edit')->name('categories.update');
         Route::delete('categories/{category}', [TaxonomyController::class, 'destroyCategory'])->middleware('permission:atlas.taxonomies.delete')->name('categories.destroy');
@@ -123,6 +132,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('content-modules/{contentModule}', [ContentModuleController::class, 'destroy'])->middleware('permission:atlas.content_modules.manage')->name('content-modules.destroy');
         Route::post('content-modules/reorder', [ContentModuleController::class, 'reorder'])->middleware('permission:atlas.content_modules.manage')->name('content-modules.reorder');
         Route::post('content-modules/{contentModule}/toggle', [ContentModuleController::class, 'toggle'])->middleware('permission:atlas.content_modules.manage')->name('content-modules.toggle');
+        Route::post('content-modules/{contentModule}/duplicate', [ContentModuleController::class, 'duplicate'])->middleware('permission:atlas.content_modules.manage')->name('content-modules.duplicate');
 
         Route::get('plugins', [PluginController::class, 'index'])->middleware('permission:atlas.plugins.view')->name('plugins.index');
         Route::post('plugins/install', [PluginController::class, 'install'])->middleware('permission:atlas.plugins.toggle')->name('plugins.install');
@@ -154,12 +164,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 });
 
+Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
+
 Route::get('/', [PublicSiteController::class, 'home'])->name('home');
 Route::get('/search', [PublicSiteController::class, 'search'])->name('search');
 Route::get('/blog', [PublicSiteController::class, 'blog'])->name('blog.index');
 Route::get('/blog/{post:slug}', [PublicSiteController::class, 'post'])->name('blog.show');
 Route::get('/category/{category:slug}', [PublicSiteController::class, 'category'])->name('category.show');
+Route::get('/tags', [PublicSiteController::class, 'tags'])->name('tags.index');
 Route::get('/tag/{slug}', [PublicSiteController::class, 'tag'])->name('tag.show');
+// Las dos direcciones exponen el mismo portafolio estático.
+Route::get('/portfolio', fn () => response()->file(public_path('portfolio/index.html')))->name('portfolio');
+Route::get('/portafolio', fn () => response()->file(public_path('portfolio/index.html')))->name('portafolio');
+
+// Se registra al final para que los slugs no desplacen rutas públicas específicas.
 Route::get('/{page:slug}', [PublicSiteController::class, 'page'])->where('page', '[a-zA-Z0-9-_]+')->name('page.show');
 
 require __DIR__.'/settings.php';

@@ -9,8 +9,10 @@ use App\Models\Post;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 
+/** Prepara las respuestas públicas de indexación del sitio. */
 class SitemapController extends Controller
 {
+    /** Devuelve el sitemap del plugin con su cabecera XML. */
     public function index(): Response
     {
         $xml = Cache::remember('atlas_sitemap_xml', 3600, function (): string {
@@ -22,6 +24,7 @@ class SitemapController extends Controller
         ]);
     }
 
+    /** Construye el listado XML de portada, páginas, entradas y categorías publicadas. */
     protected function buildSitemapXml(): string
     {
         $baseUrl = rtrim(config('app.url', url('/')), '/');
@@ -74,7 +77,7 @@ class SitemapController extends Controller
         $categories = Category::query()->whereHas('posts', fn ($q) => $q->published())->get(['slug', 'updated_at']);
         foreach ($categories as $category) {
             $items[] = [
-                'loc' => $baseUrl.'/blog/category/'.$category->slug,
+                'loc' => $baseUrl.route('category.show', ['category' => $category->slug], absolute: false),
                 'lastmod' => ($category->updated_at ?? now())->toIso8601String(),
                 'changefreq' => 'monthly',
                 'priority' => '0.4',

@@ -30,6 +30,7 @@ const BUTTONS = [
   { key: 'justifyFull', label: '☰', title: 'Justificar', command: 'justifyFull' },
 ];
 
+/** Retira metadatos de Word y marcas de documento del fragmento del editor. */
 function cleanWordHtml(html) {
   return html
     .replace(/<!--([\s\S]*?)-->/g, '')
@@ -38,10 +39,17 @@ function cleanWordHtml(html) {
     .replace(/\sstyle=("|')?[^"']*mso-[^"']*("|')?/gi, '');
 }
 
+/** Inserta el fragmento en la selección actual del editor visual. */
 function insertHtmlAtCursor(html) {
   document.execCommand('insertHTML', false, html);
 }
 
+/**
+ * Editor HTML visual y de código fuente. Avisa al formulario cuando cambia el contenido
+ * si el consumidor proporciona un callback.
+ *
+ * @param {{value?: string, onChange?: (value: string) => void, config?: Partial<typeof DEFAULT_CONFIG>, name?: string, placeholder?: string}} props
+ */
 export default function AtlasForgeEditor({
   value = '',
   onChange,
@@ -65,24 +73,29 @@ export default function AtlasForgeEditor({
     }
   }, [html, mode]);
 
+  /** Actualiza el estado HTML y avisa al formulario cuando hay callback. */
   const emitChange = useCallback((next) => {
     setHtml(next);
     onChange?.(next);
   }, [onChange]);
 
+  /** Lee el HTML del editor visual, lo limpia y comunica el cambio. */
   const syncFromEditor = useCallback(() => {
     const next = cleanWordHtml(editorRef.current?.innerHTML || '');
     emitChange(next);
   }, [emitChange]);
 
+  /** Ejecuta una acción de formato en el editor y sincroniza el resultado. */
   const run = useCallback((command, value = null) => {
     editorRef.current?.focus();
     document.execCommand(command, false, value);
     syncFromEditor();
   }, [syncFromEditor]);
 
+  /** Aplica el tipo de bloque seleccionado. */
   const setBlock = (tag) => run('formatBlock', tag);
 
+  /** Solicita la dirección y crea un enlace en la posición actual. */
   const createLink = () => {
     const url = window.prompt('URL del enlace');
     if (!url) return;
@@ -95,6 +108,7 @@ export default function AtlasForgeEditor({
     syncFromEditor();
   };
 
+  /** Solicita la dirección de la imagen y la inserta en el editor. */
   const insertImage = () => {
     const url = window.prompt('URL de la imagen');
     if (!url) return;
@@ -103,6 +117,7 @@ export default function AtlasForgeEditor({
     syncFromEditor();
   };
 
+  /** Prepara la tabla que se insertará en el contenido. */
   const insertTable = () => {
     const rows = Number(window.prompt('Filas', '3') || 3);
     const cols = Number(window.prompt('Columnas', '3') || 3);
@@ -111,11 +126,13 @@ export default function AtlasForgeEditor({
     syncFromEditor();
   };
 
+  /** Inserta un fragmento preformateado en el contenido. */
   const insertCode = () => {
     insertHtmlAtCursor('<pre><code>// Código</code></pre><p><br></p>');
     syncFromEditor();
   };
 
+  /** Retira el formato de la selección del editor. */
   const clearFormat = () => run('removeFormat');
 
   const toolbarClass = settings.stickyToolbar ? 'afe-toolbar afe-toolbar--sticky' : 'afe-toolbar';

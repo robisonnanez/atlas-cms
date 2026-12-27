@@ -4,37 +4,61 @@ namespace Modules\Plugins\AtlasOAuthConnect\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 use Modules\Plugins\AtlasOAuthConnect\Models\OAuthAccount;
 use Modules\Plugins\AtlasOAuthConnect\Support\OAuthConfig;
 use Modules\Plugins\AtlasOAuthConnect\Support\OAuthProviderRegistry;
 
+/** Coordina la redirección y el regreso del proveedor de inicio de sesión. */
 class OAuthController extends Controller
 {
+    /** Inicia el flujo con el proveedor habilitado que eligió el usuario. */
     public function redirect(string $provider): RedirectResponse
     {
         $meta = OAuthProviderRegistry::get($provider);
 
         abort_unless($meta, 404);
-        abort_unless((bool) config("services.{$meta['driver']}.enabled"), 403, 'Este proveedor OAuth no está activo.');
+        if (! config("services.{$meta['driver']}.enabled")) {
+            return $this->backToLogin('unavailable');
+        }
 
         return Socialite::driver($meta['driver'])
             ->scopes($meta['scopes'] ?? [])
             ->redirect();
     }
 
-    public function callback(string $provider): RedirectResponse
+    /** Procesa el regreso del proveedor y asocia o inicia la sesión según la configuración. */
+    public function callback(Request $request, string $provider): RedirectResponse
     {
         $meta = OAuthProviderRegistry::get($provider);
 
         abort_unless($meta, 404);
-        abort_unless((bool) config("services.{$meta['driver']}.enabled"), 403, 'Este proveedor OAuth no está activo.');
+        if (! config("services.{$meta['driver']}.enabled")) {
+            return $this->backToLogin('unavailable');
+        }
 
-        $socialUser = Socialite::driver($meta['driver'])->user();
+        if ($request->query->has('error')) {
+            return $this->backToLogin($request->query('error') === 'access_denied' ? 'cancelled' : 'provider_error');
+        }
+
+        if (! $request->filled('code')) {
+            return $this->backToLogin('interrupted');
+        }
+
+        try {
+            $socialUser = Socialite::driver($meta['driver'])->user();
+        } catch (InvalidStateException) {
+            return $this->backToLogin('interrupted');
+        } catch (GuzzleException) {
+            return $this->backToLogin('provider_error');
+        }
 
         $oauthAccount = OAuthAccount::query()
             ->where('provider', $provider)
@@ -45,16 +69,20 @@ class OAuthController extends Controller
             $this->syncOAuthAccount($oauthAccount, $socialUser);
             Auth::login($oauthAccount->user, true);
 
-            return redirect()->intended('/admin');
+            return redirect()->intended(route('dashboard', absolute: false));
         }
 
         $email = $socialUser->getEmail();
-        abort_unless($email, 422, 'Google no devolvió un correo electrónico válido.');
+        if (! $email) {
+            return $this->backToLogin('missing_email');
+        }
 
         $user = User::query()->where('email', $email)->first();
 
         if (! $user) {
-            abort_unless(OAuthConfig::allowAutoRegister(), 403, 'No existe una cuenta asociada a este correo.');
+            if (! OAuthConfig::allowAutoRegister()) {
+                return $this->backToLogin('account_unavailable');
+            }
 
             $user = User::query()->create([
                 'name' => $socialUser->getName() ?: $socialUser->getNickname() ?: $email,
@@ -78,9 +106,15 @@ class OAuthController extends Controller
 
         Auth::login($user, true);
 
-        return redirect()->intended('/admin');
+        return redirect()->intended(route('dashboard', absolute: false));
     }
 
+    private function backToLogin(string $reason): RedirectResponse
+    {
+        return redirect()->route('login')->with('oauth_message', __("atlas-oauth.{$reason}"));
+    }
+
+    /** Vincula el registro externo con la cuenta local correspondiente. */
     protected function syncOAuthAccount(OAuthAccount $account, mixed $socialUser): void
     {
         $account->update([

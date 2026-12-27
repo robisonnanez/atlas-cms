@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Setting;
 use App\Models\User;
-use App\Support\Cms\InstallStateStore;
+use Atlas\Installation\Infrastructure\InstallStateStore;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -13,12 +13,15 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Permission\Models\Role;
 
+/** Guía la configuración inicial hasta que se marca la instalación como completada. */
 class InstallController extends Controller
 {
+    /** Recibe el almacén de estado que indica si Atlas ya está instalado. */
     public function __construct(
         protected InstallStateStore $installStateStore,
     ) {}
 
+    /** Muestra la bienvenida o lleva a la portada si la instalación terminó. */
     public function welcome(): Response|RedirectResponse
     {
         if ($this->installStateStore->installed()) {
@@ -30,6 +33,7 @@ class InstallController extends Controller
         ]);
     }
 
+    /** Presenta los requisitos del entorno y el resultado de su comprobación. */
     public function requirements(): Response
     {
         return Inertia::render('install/requirements', [
@@ -37,6 +41,7 @@ class InstallController extends Controller
         ]);
     }
 
+    /** Presenta la conexión de base de datos configurada para el instalador. */
     public function database(): Response
     {
         return Inertia::render('install/database', [
@@ -47,16 +52,19 @@ class InstallController extends Controller
         ]);
     }
 
+    /** Presenta el paso que recoge los datos de la cuenta administradora. */
     public function admin(): Response
     {
         return Inertia::render('install/admin');
     }
 
+    /** Presenta el paso de identidad y configuración inicial del sitio. */
     public function site(): Response
     {
         return Inertia::render('install/site');
     }
 
+    /** Valida la solicitud y guarda la configuración inicial y la cuenta administradora. */
     public function finish(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -100,6 +108,7 @@ class InstallController extends Controller
         return redirect()->route('login')->with('success', 'Atlas CMS installed successfully.');
     }
 
+    /** Comprueba la versión de PHP, extensiones, permisos y conexión necesarios. */
     protected function installationRequirements(): array
     {
         $defaultConnection = config('database.default');

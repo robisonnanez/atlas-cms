@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\ContentApiController;
 use Illuminate\Support\Facades\Route;
 
+// La API pública de contenido se agrupa bajo una versión estable.
 Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('pages', [ContentApiController::class, 'pages'])->name('pages.index');
     Route::get('pages/{slug}', [ContentApiController::class, 'page'])->name('pages.show');

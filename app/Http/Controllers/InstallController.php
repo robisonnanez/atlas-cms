@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Setting;
 use App\Models\User;
-use App\Support\Cms\InstallStateStore;
+use Atlas\Installation\Infrastructure\InstallStateStore;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,12 +14,15 @@ use Inertia\Response;
 use Spatie\Permission\Models\Role;
 use Throwable;
 
+/** Guía la configuración inicial hasta que se marca la instalación como completada. */
 class InstallController extends Controller
 {
+    /** Recibe el almacén de estado que indica si Atlas ya está instalado. */
     public function __construct(
         protected InstallStateStore $installStateStore,
     ) {}
 
+    /** Muestra la bienvenida o lleva a la portada si la instalación terminó. */
     public function welcome(): Response|RedirectResponse
     {
         if ($this->installStateStore->installed()) {
@@ -29,6 +32,7 @@ class InstallController extends Controller
         return Inertia::render('install/welcome', $this->sharedPayload('welcome'));
     }
 
+    /** Presenta los requisitos del entorno y el resultado de su comprobación. */
     public function requirements(): Response|RedirectResponse
     {
         if ($this->installStateStore->installed()) {
@@ -38,6 +42,7 @@ class InstallController extends Controller
         return Inertia::render('install/requirements', $this->sharedPayload('requirements'));
     }
 
+    /** Presenta la conexión de base de datos configurada para el instalador. */
     public function database(): Response|RedirectResponse
     {
         if ($this->installStateStore->installed()) {
@@ -47,6 +52,7 @@ class InstallController extends Controller
         return Inertia::render('install/database', $this->sharedPayload('database'));
     }
 
+    /** Presenta el paso que recoge los datos de la cuenta administradora. */
     public function admin(): Response|RedirectResponse
     {
         if ($this->installStateStore->installed()) {
@@ -56,6 +62,7 @@ class InstallController extends Controller
         return Inertia::render('install/admin', $this->sharedPayload('admin'));
     }
 
+    /** Presenta el paso de identidad y configuración inicial del sitio. */
     public function site(): Response|RedirectResponse
     {
         if ($this->installStateStore->installed()) {
@@ -72,6 +79,7 @@ class InstallController extends Controller
         ]);
     }
 
+    /** Valida la solicitud y guarda la configuración inicial y la cuenta administradora. */
     public function finish(Request $request): RedirectResponse
     {
         if ($this->installStateStore->installed()) {
@@ -177,6 +185,7 @@ class InstallController extends Controller
         return redirect()->route('login')->with('success', 'Atlas CMS instalado correctamente.');
     }
 
+    /** Prepara los pasos, requisitos y datos de entorno comunes de las pantallas del asistente. */
     protected function sharedPayload(string $currentStep): array
     {
         return [
@@ -188,6 +197,7 @@ class InstallController extends Controller
         ];
     }
 
+    /** Enumera los pasos del asistente en el orden de navegación. */
     protected function installationSteps(): array
     {
         return [
@@ -199,6 +209,7 @@ class InstallController extends Controller
         ];
     }
 
+    /** Comprueba la versión de PHP, extensiones, permisos y conexión necesarios. */
     protected function installationRequirements(): array
     {
         $database = $this->databaseStatus();
@@ -218,6 +229,7 @@ class InstallController extends Controller
         ];
     }
 
+    /** Resume la conexión configurada e indica si está disponible. */
     protected function databaseStatus(): array
     {
         $defaultConnection = config('database.default');
@@ -243,6 +255,7 @@ class InstallController extends Controller
         ];
     }
 
+    /** Reúne los datos generales del entorno que muestra el asistente. */
     protected function systemSummary(): array
     {
         return [
@@ -255,6 +268,7 @@ class InstallController extends Controller
         ];
     }
 
+    /** Interrumpe la finalización cuando todavía hay requisitos sin cumplir. */
     protected function ensureInstallationCanContinue(): void
     {
         $failedRequirements = collect($this->installationRequirements())

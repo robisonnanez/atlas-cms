@@ -13,8 +13,10 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/** Administra los archivos de la biblioteca y los directorios que los agrupan. */
 class MediaController extends Controller
 {
+    /** Presenta los archivos y directorios que utiliza el gestor de medios. */
     public function index(): Response
     {
         return Inertia::render('admin/media/index', [
@@ -31,6 +33,7 @@ class MediaController extends Controller
         ]);
     }
 
+    /** Recibe el archivo y registra su ubicación y metadatos. */
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -65,6 +68,7 @@ class MediaController extends Controller
         return back()->with('success', 'Archivo multimedia cargado correctamente.');
     }
 
+    /** Actualiza los metadatos o la carpeta que contiene el archivo. */
     public function update(Request $request, Media $medium): RedirectResponse
     {
         $medium->update($request->validate([
@@ -84,6 +88,7 @@ class MediaController extends Controller
         return back()->with('success', 'Metadata actualizada correctamente.');
     }
 
+    /** Valida el nombre y crea un directorio de medios. */
     public function storeDirectory(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -110,6 +115,7 @@ class MediaController extends Controller
         return back()->with('success', 'Directorio creado correctamente.');
     }
 
+    /** Elimina el directorio y aplica las reglas de la biblioteca a sus archivos. */
     public function destroyDirectory(MediaDirectory $directory): RedirectResponse
     {
         if ($directory->media()->exists()) {
@@ -121,6 +127,7 @@ class MediaController extends Controller
         return back()->with('success', 'Directorio eliminado correctamente.');
     }
 
+    /** Resuelve la URL que usa la biblioteca para previsualizar un archivo. */
     protected function previewUrl(string $url): string
     {
         $parts = parse_url($url);
@@ -135,6 +142,7 @@ class MediaController extends Controller
         return $url;
     }
 
+    /** Retira el recurso de la biblioteca y del almacenamiento. */
     public function destroy(Media $medium): RedirectResponse
     {
         if ($medium->disk && $medium->path && Storage::disk($medium->disk)->exists($medium->path)) {

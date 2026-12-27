@@ -4,8 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/** Migración que gestiona las tablas de programación e historial de tareas. */
 return new class extends Migration
 {
+    /** Aplica la estructura de base de datos para las tablas de programación e historial de tareas. */
     public function up(): void
     {
         Schema::create('scheduled_tasks', function (Blueprint $table) {
@@ -34,6 +36,7 @@ return new class extends Migration
         });
     }
 
+    /** Revierte los cambios de esta migración en las tablas de programación e historial de tareas. */
     public function down(): void
     {
         Schema::dropIfExists('scheduled_task_runs');

@@ -5,8 +5,10 @@ namespace Modules\Plugins\SeoPlus\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Response;
 
+/** Expone las instrucciones de rastreo proporcionadas por SEO Plus. */
 class RobotsController extends Controller
 {
+    /** Devuelve robots.txt con las restricciones del sitio y la dirección del sitemap. */
     public function index(): Response
     {
         $baseUrl = rtrim(config('app.url', url('/')), '/');

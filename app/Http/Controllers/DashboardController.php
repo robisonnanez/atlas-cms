@@ -9,8 +9,10 @@ use App\Models\User;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/** Presenta la pantalla principal del usuario autenticado. */
 class DashboardController extends Controller
 {
+    /** Reúne los datos del panel y devuelve su página de Inertia. */
     public function __invoke(): Response
     {
         return Inertia::render('dashboard', [

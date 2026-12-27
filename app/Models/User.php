@@ -13,6 +13,7 @@ use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 use Spatie\Permission\Traits\HasRoles;
 
+/** Representa una cuenta de Atlas con roles, permisos y opciones de autenticación. */
 #[Fillable(['name', 'email', 'password', 'password_text'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable
@@ -20,6 +21,7 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, LogsActivity, Notifiable, TwoFactorAuthenticatable;
 
+    /** Define qué campos del modelo registra el historial de actividad. */
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
@@ -28,6 +30,7 @@ class User extends Authenticatable
             ->logOnlyDirty();
     }
 
+    /** Define cómo Eloquent convierte los atributos al leerlos y guardarlos. */
     protected function casts(): array
     {
         return [

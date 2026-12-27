@@ -4,8 +4,10 @@ namespace Modules\Plugins\AtlasForgeEditor\Support;
 
 use Illuminate\Support\Arr;
 
+/** Define la configuración, los recursos y el tratamiento del contenido del editor Atlas Forge. */
 class AtlasForgeEditor
 {
+    /** Publica la definición del editor para el registro de extensiones. */
     public function definition(): array
     {
         return [
@@ -18,6 +20,7 @@ class AtlasForgeEditor
         ];
     }
 
+    /** Devuelve los ajustes del editor que puede recibir el cliente. */
     public function publicConfig(): array
     {
         return [
@@ -30,6 +33,7 @@ class AtlasForgeEditor
         ];
     }
 
+    /** Enumera los archivos CSS y JavaScript del editor. */
     public function assets(): array
     {
         return [
@@ -38,11 +42,13 @@ class AtlasForgeEditor
         ];
     }
 
+    /** Produce las etiquetas HTML para cargar los recursos del editor. */
     public function assetsHtml(): string
     {
         return '<link rel="stylesheet" href="/build/assets/atlas-forge-editor.css"><script type="module" src="/build/assets/atlas-forge-editor.js"></script>';
     }
 
+    /** Describe las opciones configurables de la extensión. */
     public function settingsSchema(): array
     {
         $manifest = json_decode((string) file_get_contents(__DIR__.'/../../plugin.json'), true) ?: [];
@@ -54,6 +60,7 @@ class AtlasForgeEditor
         ]];
     }
 
+    /** Proporciona los enlaces del plugin que se integran en la navegación. */
     public function navigationItems(): array
     {
         return [[
@@ -65,6 +72,7 @@ class AtlasForgeEditor
         ]];
     }
 
+    /** Aplica el tratamiento del editor a los campos HTML del contenido enviado. */
     public function sanitizePayload(array $payload): array
     {
         if (! config('atlas-forge-editor.sanitize_on_save', true)) {
@@ -80,6 +88,7 @@ class AtlasForgeEditor
         return $payload;
     }
 
+    /** Limpia el fragmento HTML según las reglas del editor. */
     public function sanitizeHtml(string $html): string
     {
         $allowedTags = '<'.implode('><', config('atlas-forge-editor.allowed_tags', [])).'>';

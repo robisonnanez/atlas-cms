@@ -49,6 +49,7 @@ type FormData = {
   allow_auto_register: boolean
 }
 
+/** Presenta la vista de referencia de ajustes de OAuth Connect. */
 export default function Index({ providers, settings, callbackUrls }: Props) {
   const { data, setData, put, processing } = useForm<FormData>({
     google_enabled: Boolean(settings.google_enabled),
@@ -57,11 +58,13 @@ export default function Index({ providers, settings, callbackUrls }: Props) {
     allow_auto_register: Boolean(settings.allow_auto_register),
   })
 
+  /** Envía la configuración del proveedor y las opciones del acceso externo. */
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     put(route('admin.plugins.atlas-oauth-connect.update'))
   }
 
+  /** Actualiza una opción booleana del formulario de configuración. */
   const updateBoolean = (key: keyof FormData, event: InputSwitchChangeEvent) => {
     setData(key, Boolean(event.value))
   }

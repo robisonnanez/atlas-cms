@@ -9,8 +9,10 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Activitylog\Models\Activity;
 
+/** Expone el historial administrativo de operaciones del CMS. */
 class ActivityLogController extends Controller
 {
+    /** Lista las actividades y aplica los filtros solicitados. */
     public function index(Request $request): Response
     {
         $logName = $request->query('log_name');
@@ -60,6 +62,7 @@ class ActivityLogController extends Controller
         ]);
     }
 
+    /** Presenta los datos de una entrada de auditoría. */
     public function show(Activity $activity): Response
     {
         $activity->load(['causer', 'subject']);
@@ -69,6 +72,7 @@ class ActivityLogController extends Controller
         ]);
     }
 
+    /** Elimina los registros que superan el período de retención solicitado. */
     public function clear(Request $request): RedirectResponse
     {
         $days = (int) $request->input('days', 30);

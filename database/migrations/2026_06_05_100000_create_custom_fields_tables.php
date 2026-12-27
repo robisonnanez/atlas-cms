@@ -4,8 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/** Migración que gestiona las definiciones y los valores de campos personalizados. */
 return new class extends Migration
 {
+    /** Aplica la estructura de base de datos para las definiciones y los valores de campos personalizados. */
     public function up(): void
     {
         Schema::create('custom_fields', function (Blueprint $table) {
@@ -34,6 +36,7 @@ return new class extends Migration
         });
     }
 
+    /** Revierte los cambios de esta migración en las definiciones y los valores de campos personalizados. */
     public function down(): void
     {
         Schema::dropIfExists('custom_field_values');

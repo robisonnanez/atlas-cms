@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/** Agrupa archivos en una carpeta de la biblioteca de medios. */
 class MediaDirectory extends Model
 {
     use LogsActivity;
@@ -19,6 +20,7 @@ class MediaDirectory extends Model
         'created_by',
     ];
 
+    /** Define qué campos del modelo registra el historial de actividad. */
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
@@ -27,11 +29,13 @@ class MediaDirectory extends Model
             ->logOnlyDirty();
     }
 
+    /** Relaciona el directorio con la cuenta que lo creó. */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /** Devuelve los archivos que guarda el directorio. */
     public function media(): HasMany
     {
         return $this->hasMany(Media::class, 'directory_id');

@@ -7,8 +7,10 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\Plugins\AtlasForgeEditor\Support\AtlasForgeEditor;
 
+/** Conecta el plugin con los puntos de extensión y las rutas de Atlas CMS. */
 class PluginServiceProvider extends ServiceProvider
 {
+    /** Registra los servicios y la configuración que utiliza la extensión. */
     public function register(): void
     {
         $this->app->singleton(AtlasForgeEditor::class, fn () => new AtlasForgeEditor);
@@ -16,6 +18,7 @@ class PluginServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/atlas-forge-editor.php', 'atlas-forge-editor');
     }
 
+    /** Inicializa los hooks o rutas que ofrece la extensión una vez iniciado Laravel. */
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'atlas-forge-editor');
@@ -34,6 +37,7 @@ class PluginServiceProvider extends ServiceProvider
         $this->registerHooks();
     }
 
+    /** Carga los archivos de rutas que distribuye el plugin. */
     protected function registerRoutes(): void
     {
         if (file_exists(__DIR__.'/../routes/admin.php')) {
@@ -44,6 +48,7 @@ class PluginServiceProvider extends ServiceProvider
         }
     }
 
+    /** Vincula los callbacks del plugin con los filtros del CMS. */
     protected function registerHooks(): void
     {
         // Atlas puede implementar hooks de distintas formas durante la V1.

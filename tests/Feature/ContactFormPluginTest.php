@@ -2,8 +2,8 @@
 
 use App\Models\Plugin;
 use App\Models\User;
-use App\Support\Cms\CmsHookManager;
-use App\Support\Cms\ContentRenderer;
+use Atlas\Plugins\Application\CmsHookManager;
+use Atlas\Content\Application\ContentRenderer;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 use Modules\Plugins\ContactForm\Models\ContactMessage;

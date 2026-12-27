@@ -1,6 +1,6 @@
 <?php
 
-use App\Support\Cms\PluginAutoloader;
+use Atlas\Plugins\Infrastructure\PluginAutoloader;
 use Tests\TestCase;
 
 uses(TestCase::class);

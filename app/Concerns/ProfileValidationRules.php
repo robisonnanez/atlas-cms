@@ -6,12 +6,14 @@ use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 
+/** Reúne las reglas para validar los datos del perfil de usuario. */
 trait ProfileValidationRules
 {
     /**
-     * Get the validation rules used to validate user profiles.
+     * Compone las reglas de nombre y correo para una cuenta nueva o existente.
      *
      * @return array<string, array<int, ValidationRule|array<mixed>|string>>
+     *
      */
     protected function profileRules(?int $userId = null): array
     {
@@ -22,9 +24,10 @@ trait ProfileValidationRules
     }
 
     /**
-     * Get the validation rules used to validate user names.
+     * Limita el nombre a un texto que pueda guardarse en el perfil.
      *
      * @return array<int, ValidationRule|array<mixed>|string>
+     *
      */
     protected function nameRules(): array
     {
@@ -32,9 +35,10 @@ trait ProfileValidationRules
     }
 
     /**
-     * Get the validation rules used to validate user emails.
+     * Valida el formato y la unicidad del correo excluyendo la cuenta que se edita.
      *
      * @return array<int, ValidationRule|array<mixed>|string>
+     *
      */
     protected function emailRules(?int $userId = null): array
     {

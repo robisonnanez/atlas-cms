@@ -4,20 +4,23 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\RedirectRule;
-use App\Support\Cms\CmsHookManager;
+use Atlas\Plugins\Application\CmsHookManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/** Administra reglas de redirección configuradas para el sitio público. */
 class RedirectRuleController extends Controller
 {
+    /** Recibe los hooks que notifican cambios de redirecciones a las extensiones. */
     public function __construct(
         protected ?CmsHookManager $hooks = null,
     ) {
         $this->hooks = $hooks ?? app(CmsHookManager::class);
     }
 
+    /** Lista las reglas y sus destinos en el panel. */
     public function index(): Response
     {
         return Inertia::render('admin/redirects/index', [
@@ -25,6 +28,7 @@ class RedirectRuleController extends Controller
         ]);
     }
 
+    /** Valida el origen y el destino y guarda una regla nueva. */
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -46,6 +50,7 @@ class RedirectRuleController extends Controller
         return back()->with('success', 'Regla de redirección creada correctamente.');
     }
 
+    /** Actualiza el destino o el estado de la regla elegida. */
     public function update(Request $request, RedirectRule $redirectRule): RedirectResponse
     {
         $data = $request->validate([
@@ -67,6 +72,7 @@ class RedirectRuleController extends Controller
         return back()->with('success', 'Regla de redirección actualizada correctamente.');
     }
 
+    /** Elimina la regla seleccionada. */
     public function destroy(RedirectRule $redirectRule): RedirectResponse
     {
         $this->hooks->doAction('admin.redirect.deleting', $redirectRule);

@@ -4,11 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/** Migración que gestiona las columnas de segundo factor de los usuarios. */
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+    /** Aplica la estructura de base de datos para las columnas de segundo factor de los usuarios. */
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
@@ -18,9 +17,7 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
+    /** Revierte los cambios de esta migración en las columnas de segundo factor de los usuarios. */
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {

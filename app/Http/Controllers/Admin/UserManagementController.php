@@ -10,8 +10,10 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/** Administra cuentas de usuario desde el panel. */
 class UserManagementController extends Controller
 {
+    /** Lista usuarios y opciones de rol para administrarlos. */
     public function index(): Response
     {
         return Inertia::render('admin/users/index', [
@@ -31,6 +33,7 @@ class UserManagementController extends Controller
         ]);
     }
 
+    /** Valida y crea la cuenta desde el panel. */
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -53,6 +56,7 @@ class UserManagementController extends Controller
         return back()->with('success', 'Usuario creado correctamente.');
     }
 
+    /** Guarda los cambios del usuario y las asignaciones solicitadas. */
     public function update(Request $request, User $user): RedirectResponse
     {
         $data = $request->validate([
@@ -78,6 +82,7 @@ class UserManagementController extends Controller
         return back()->with('success', 'Usuario actualizado correctamente.');
     }
 
+    /** Elimina la cuenta seleccionada de acuerdo con las restricciones del panel. */
     public function destroy(Request $request, User $user): RedirectResponse
     {
         if ($request->user()?->is($user)) {

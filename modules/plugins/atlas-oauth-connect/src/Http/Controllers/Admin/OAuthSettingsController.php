@@ -13,8 +13,10 @@ use Laravel\Socialite\Facades\Socialite;
 use Modules\Plugins\AtlasOAuthConnect\Support\OAuthConfig;
 use Modules\Plugins\AtlasOAuthConnect\Support\OAuthProviderRegistry;
 
+/** Administra la configuración de los proveedores externos de inicio de sesión. */
 class OAuthSettingsController extends Controller
 {
+    /** Presenta proveedores y opciones de OAuth disponibles para administrarlos. */
     public function index(): Response
     {
         return Inertia::render('admin/plugins/oauth-connect', [
@@ -33,6 +35,7 @@ class OAuthSettingsController extends Controller
         ]);
     }
 
+    /** Valida y guarda la configuración permitida de los proveedores. */
     public function update(Request $request): RedirectResponse
     {
         $data = $request->validate([

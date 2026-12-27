@@ -36,20 +36,22 @@ Atlas CMS ya cuenta con una base funcional s?lida para una V1:
 
 ### Backend
 
-- `app/Domain/Content`
-- `app/Domain/Menus`
-- `app/Domain/Plugins`
-- `app/Domain/Themes`
-- `app/Support/Cms`
+- `app/Http` contiene controladores, validación mediante Form Requests y recursos JSON.
+- `app/Providers` vincula los contratos y las implementaciones en el contenedor de Laravel.
+- `src/<Dominio>` agrupa contratos en `Domain`, casos de uso y servicios en `Application`
+  e integraciones de persistencia o del sistema en `Infrastructure`. Composer carga estos
+  módulos bajo el namespace `Atlas`.
+- `app/Models` conserva los modelos Eloquent que usa la aplicación y sus extensiones.
 
 ### Frontend
 
-- `resources/js/layouts`
-- `resources/js/pages/admin`
-- `resources/js/pages/install`
-- `resources/js/pages/site`
-- `resources/js/editor`
-- `resources/js/components`
+- `resources/js/src/app` contiene el arranque de Inertia, proveedores, resolución de páginas
+  y estilos base. Los nombres de página que devuelve Laravel se conservan.
+- `resources/js/src/features` agrupa páginas y código por dominio. Los imports entre
+  dominios usan los exports públicos de `index.ts` donde corresponda.
+- `resources/js/src/shared` contiene UI, hooks, utilidades y tipos reutilizables.
+- `resources/js/src/layouts` define el marco del panel, del sitio y de autenticación.
+- Wayfinder genera las rutas y acciones en `resources/js`.
 
 ### Extensiones
 

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/** Agrupa los enlaces administrativos de una sección del panel. */
 class Modulo extends Model
 {
     use LogsActivity;
@@ -30,6 +31,7 @@ class Modulo extends Model
         'translations',
     ];
 
+    /** Define qué campos del modelo registra el historial de actividad. */
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
@@ -38,6 +40,7 @@ class Modulo extends Model
             ->logOnlyDirty();
     }
 
+    /** Define cómo Eloquent convierte los atributos al leerlos y guardarlos. */
     protected function casts(): array
     {
         return [
@@ -46,11 +49,13 @@ class Modulo extends Model
         ];
     }
 
+    /** Devuelve los enlaces asignados al módulo. */
     public function menus(): HasMany
     {
         return $this->hasMany(Menu::class, 'idModulos', 'idModulos');
     }
 
+    /** Resuelve el nombre del módulo en el idioma solicitado. */
     public function labelFor(string $locale = 'es'): string
     {
         return data_get($this->translations, $locale)

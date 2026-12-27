@@ -5,14 +5,16 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Menu;
 use App\Models\Modulo;
-use App\Services\PermissionSyncService;
+use Atlas\AccessControl\Application\PermissionSyncService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/** Mantiene los módulos y vínculos de la navegación administrativa. */
 class NavigationAdminController extends Controller
 {
+    /** Reúne módulos, opciones de padre y enlaces traducidos para el panel. */
     public function index(): Response
     {
         $locale = app()->getLocale() === 'en' ? 'en' : 'es';
@@ -28,6 +30,7 @@ class NavigationAdminController extends Controller
         ]);
     }
 
+    /** Valida y crea un módulo de navegación. */
     public function storeModule(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -55,6 +58,7 @@ class NavigationAdminController extends Controller
         return back()->with('success', 'Módulo creado correctamente.');
     }
 
+    /** Guarda los cambios de un módulo administrativo. */
     public function updateModule(Request $request, Modulo $modulo): RedirectResponse
     {
         $data = $request->validate([
@@ -81,6 +85,7 @@ class NavigationAdminController extends Controller
         return back()->with('success', 'Módulo actualizado.');
     }
 
+    /** Elimina el módulo seleccionado de la navegación. */
     public function destroyModule(Modulo $modulo): RedirectResponse
     {
         if ($modulo->menus()->exists()) {
@@ -92,6 +97,7 @@ class NavigationAdminController extends Controller
         return back()->with('success', 'Módulo eliminado.');
     }
 
+    /** Crea un enlace administrativo con destino, traducciones y permiso. */
     public function storeMenu(Request $request, PermissionSyncService $syncService): RedirectResponse
     {
         $data = $request->validate([
@@ -124,6 +130,7 @@ class NavigationAdminController extends Controller
         return back()->with('success', 'Menú creado correctamente.');
     }
 
+    /** Actualiza el enlace y su configuración de navegación. */
     public function updateMenu(Request $request, Menu $menu, PermissionSyncService $syncService): RedirectResponse
     {
         $data = $request->validate([
@@ -156,6 +163,7 @@ class NavigationAdminController extends Controller
         return back()->with('success', 'Menú actualizado.');
     }
 
+    /** Elimina el enlace administrativo solicitado. */
     public function destroyMenu(Menu $menu): RedirectResponse
     {
         if ($menu->children()->exists()) {
@@ -167,6 +175,7 @@ class NavigationAdminController extends Controller
         return back()->with('success', 'Menú eliminado.');
     }
 
+    /** Convierte las traducciones de entrada al formato bilingüe que guarda la navegación. */
     protected function normalizeTranslations(array $translations, ?string $fallback): array
     {
         $es = trim((string) ($translations['es'] ?? $fallback ?? ''));

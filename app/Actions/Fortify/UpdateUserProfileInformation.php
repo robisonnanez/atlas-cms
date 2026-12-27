@@ -9,14 +9,16 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
 
+/** Actualiza el perfil de Fortify y gestiona la reverificación del correo. */
 class UpdateUserProfileInformation implements UpdatesUserProfileInformation
 {
     /**
-     * Validate and update the given user's profile information.
+     * Valida los datos del perfil y vuelve a verificar el correo si cambia.
      *
      * @param  array<string, string>  $input
      *
      * @throws ValidationException
+     *
      */
     public function update(User $user, array $input): void
     {
@@ -44,9 +46,10 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
     }
 
     /**
-     * Update the given verified user's profile information.
+     * Guarda el nuevo correo, limpia su fecha de verificación y envía un enlace de confirmación.
      *
      * @param  array<string, string>  $input
+     *
      */
     protected function updateVerifiedUser(User $user, array $input): void
     {

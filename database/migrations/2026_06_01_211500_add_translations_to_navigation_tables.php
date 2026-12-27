@@ -5,8 +5,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+/** Migración que gestiona las traducciones de los módulos y enlaces administrativos. */
 return new class extends Migration
 {
+    /** Aplica la estructura de base de datos para las traducciones de los módulos y enlaces administrativos. */
     public function up(): void
     {
         if (! Schema::hasColumn('modulos', 'translations')) {
@@ -72,6 +74,7 @@ return new class extends Migration
         }
     }
 
+    /** Revierte los cambios de esta migración en las traducciones de los módulos y enlaces administrativos. */
     public function down(): void
     {
         if (Schema::hasColumn('menu', 'translations')) {

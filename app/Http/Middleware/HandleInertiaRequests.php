@@ -3,19 +3,23 @@
 namespace App\Http\Middleware;
 
 use App\Models\Menu;
-use App\Services\PermissionSyncService;
+use App\Models\Setting;
+use Atlas\AccessControl\Application\PermissionSyncService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
+/** Prepara los datos comunes de las respuestas Inertia. */
 class HandleInertiaRequests extends Middleware
 {
     protected $rootView = 'app';
 
+    /** Devuelve la versión de los recursos que permite detectar si el cliente debe recargar. */
     public function version(Request $request): ?string
     {
         return parent::version($request);
     }
 
+    /** Comparte los datos de sesión, navegación y configuración que consume el frontend. */
     public function share(Request $request): array
     {
         $user = $request->user();
@@ -118,6 +122,18 @@ class HandleInertiaRequests extends Middleware
                 'is_super_admin' => $user?->hasRole('super-admin') ?? false,
             ],
             'navigation' => $navigation,
+            'blockPreviewStyles' => function () use ($request): ?array {
+                if (! $request->routeIs('admin.pages.create', 'admin.pages.edit', 'admin.posts.create', 'admin.posts.edit')) {
+                    return null;
+                }
+
+                $styles = Setting::query()->where('key', 'site.styles')->first()?->value ?? [];
+
+                return [
+                    'font_family' => $styles['font_family'] ?? 'Plus Jakarta Sans',
+                    'custom_css' => $styles['custom_css'] ?? '',
+                ];
+            },
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'locale' => [
                 'current' => $locale,

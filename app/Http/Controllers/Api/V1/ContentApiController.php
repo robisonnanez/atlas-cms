@@ -2,23 +2,26 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Domain\Content\Contracts\ContentRendererContract;
-use App\Domain\Menus\Contracts\MenuResolverContract;
-use App\Domain\Modules\Contracts\ContentModuleManagerContract;
+use Atlas\Content\Domain\Contracts\ContentRendererContract;
+use Atlas\Menus\Domain\Contracts\MenuResolverContract;
+use Atlas\Modules\Domain\Contracts\ContentModuleManagerContract;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\PageSummaryResource;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Setting;
 use App\Models\Tag;
-use App\Support\Cms\CmsHookManager;
-use App\Support\Cms\SeoMetadataBuilder;
-use App\Support\Cms\ThemeManager;
+use Atlas\Plugins\Application\CmsHookManager;
+use Atlas\Content\Application\SeoMetadataBuilder;
+use Atlas\Themes\Infrastructure\ThemeManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/** Entrega contenido publicado y datos del sitio mediante la API JSON v1. */
 class ContentApiController extends Controller
 {
+    /** Recibe los servicios que resuelven contenido, menús, temas y metadatos. */
     public function __construct(
         protected ContentRendererContract $renderer,
         protected MenuResolverContract $menus,
@@ -31,6 +34,7 @@ class ContentApiController extends Controller
         $this->modules = $modules ?? (app()->bound(ContentModuleManagerContract::class) ? app(ContentModuleManagerContract::class) : null);
     }
 
+    /** Pagina los resúmenes de páginas publicadas. */
     public function pages(Request $request): JsonResponse
     {
         $limit = min((int) ($request->query('limit', 15)), 50);
@@ -41,15 +45,9 @@ class ContentApiController extends Controller
             ->latest('published_at')
             ->paginate($limit);
 
-        $pages->getCollection()->transform(fn (Page $page) => [
-            'id' => $page->id,
-            'title' => $page->title,
-            'slug' => $page->slug,
-            'excerpt' => $page->excerpt,
-            'published_at' => $page->published_at?->toIso8601String(),
-            'author' => $page->author?->name,
-            'custom_fields' => $page->customFieldsPayload(),
-        ]);
+        $pages->getCollection()->transform(
+            fn (Page $page) => (new PageSummaryResource($page))->resolve($request),
+        );
 
         return response()->json([
             'status' => 'success',
@@ -62,6 +60,7 @@ class ContentApiController extends Controller
         ]);
     }
 
+    /** Devuelve la página publicada identificada por su slug. */
     public function page(string $slug): JsonResponse
     {
         $page = Page::query()
@@ -92,6 +91,7 @@ class ContentApiController extends Controller
         ]);
     }
 
+    /** Lista entradas publicadas según los parámetros de la consulta. */
     public function posts(Request $request): JsonResponse
     {
         $limit = min((int) ($request->query('limit', 12)), 50);
@@ -134,6 +134,7 @@ class ContentApiController extends Controller
         ]);
     }
 
+    /** Devuelve una entrada publicada con su contenido y metadatos. */
     public function post(string $slug): JsonResponse
     {
         $post = Post::query()
@@ -165,6 +166,7 @@ class ContentApiController extends Controller
         ]);
     }
 
+    /** Entrega las categorías que puede consultar el cliente de la API. */
     public function categories(): JsonResponse
     {
         $categories = Category::query()
@@ -178,6 +180,7 @@ class ContentApiController extends Controller
         ]);
     }
 
+    /** Devuelve las etiquetas del sitio. */
     public function tags(): JsonResponse
     {
         $tags = Tag::query()
@@ -191,6 +194,7 @@ class ContentApiController extends Controller
         ]);
     }
 
+    /** Resuelve el árbol de enlaces de un menú público. */
     public function menu(string $location = 'primary'): JsonResponse
     {
         $items = $this->menus->resolve($location);
@@ -202,6 +206,7 @@ class ContentApiController extends Controller
         ]);
     }
 
+    /** Lista las posiciones disponibles para el tema o contexto solicitado. */
     public function positions(Request $request): JsonResponse
     {
         $context = (string) $request->query('context', 'general');
@@ -214,6 +219,7 @@ class ContentApiController extends Controller
         ]);
     }
 
+    /** Entrega los módulos de la posición indicada. */
     public function position(string $position, Request $request): JsonResponse
     {
         $context = (string) $request->query('context', 'general');
@@ -228,6 +234,7 @@ class ContentApiController extends Controller
         ]);
     }
 
+    /** Devuelve la configuración pública que consume el cliente. */
     public function settings(): JsonResponse
     {
         return response()->json([
@@ -241,6 +248,7 @@ class ContentApiController extends Controller
         ]);
     }
 
+    /** Busca contenido publicado y prepara los resultados para la API. */
     public function search(Request $request): JsonResponse
     {
         $query = trim((string) $request->query('q', ''));

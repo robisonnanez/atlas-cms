@@ -2,26 +2,28 @@
 
 namespace App\Providers;
 
-use App\Domain\Content\Contracts\ContentRendererContract;
-use App\Domain\Menus\Contracts\MenuResolverContract;
-use App\Domain\Modules\Contracts\ContentModuleManagerContract;
+use Atlas\Content\Domain\Contracts\ContentRendererContract;
+use Atlas\Menus\Domain\Contracts\MenuResolverContract;
+use Atlas\Modules\Domain\Contracts\ContentModuleManagerContract;
 use App\Models\Plugin;
-use App\Support\Cms\CmsHookManager;
-use App\Support\Cms\ContentModuleManager;
-use App\Support\Cms\ContentRenderer;
-use App\Support\Cms\InstallStateStore;
-use App\Support\Cms\MenuResolver;
-use App\Support\Cms\PluginAutoloader;
-use App\Support\Cms\PluginManager;
-use App\Support\Cms\SeoMetadataBuilder;
-use App\Support\Cms\ThemeManager;
+use Atlas\Plugins\Application\CmsHookManager;
+use Atlas\Modules\Application\ContentModuleManager;
+use Atlas\Content\Application\ContentRenderer;
+use Atlas\Installation\Infrastructure\InstallStateStore;
+use Atlas\Menus\Infrastructure\MenuResolver;
+use Atlas\Plugins\Infrastructure\PluginAutoloader;
+use Atlas\Plugins\Infrastructure\PluginManager;
+use Atlas\Content\Application\SeoMetadataBuilder;
+use Atlas\Themes\Infrastructure\ThemeManager;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
 
+/** Conecta los contratos del CMS, las extensiones y los servicios de Laravel. */
 class CmsServiceProvider extends ServiceProvider
 {
+    /** Registra implementaciones compartidas y mantiene los alias de extensiones existentes. */
     public function register(): void
     {
         $this->app->singleton(CmsHookManager::class);
@@ -35,9 +37,14 @@ class CmsServiceProvider extends ServiceProvider
         $this->app->singleton(ContentModuleManagerContract::class, ContentModuleManager::class);
         $this->app->singleton(ContentModuleManager::class);
 
+        foreach (require base_path('bootstrap/cms-class-aliases.php') as $class => $alias) {
+            $this->app->alias($class, $alias);
+        }
+
         $this->autoloadPlugins();
     }
 
+    /** Inicializa los proveedores de los plugins habilitados. */
     public function boot(): void
     {
         $this->registerPluginProviders();
@@ -59,6 +66,7 @@ class CmsServiceProvider extends ServiceProvider
         }
     }
 
+    /** Activa los proveedores de plugins habilitados y registra sus migraciones si existen. */
     protected function registerPluginProviders(): void
     {
         try {

@@ -8,8 +8,10 @@ use App\Models\Permission;
 use App\Models\Role;
 use Illuminate\Database\Seeder;
 
+/** Prepara la cuenta y el rol de superadministrador para la carga inicial de datos. */
 class SuperAdminSeeder extends Seeder
 {
+    /** Asegura que exista el rol y configura la cuenta inicial con los datos disponibles. */
     public function run(): void
     {
         $moduleDefinitions = [

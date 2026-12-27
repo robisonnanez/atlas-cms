@@ -44,6 +44,7 @@ expect()->extend('toBeOne', function () {
 |
 */
 
+/** Ejemplo de helper global que puede reutilizarse en las pruebas de Pest. */
 function something()
 {
     // ..

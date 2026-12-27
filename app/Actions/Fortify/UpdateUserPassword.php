@@ -8,16 +8,18 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\UpdatesUserPasswords;
 
+/** Gestiona el cambio de contraseña de un usuario autenticado. */
 class UpdateUserPassword implements UpdatesUserPasswords
 {
     use PasswordValidationRules;
 
     /**
-     * Validate and update the user's password.
+     * Comprueba la contraseña actual, valida la nueva y actualiza la cuenta.
      *
      * @param  array<string, string>  $input
      *
      * @throws ValidationException
+     *
      */
     public function update(User $user, array $input): void
     {

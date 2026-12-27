@@ -1,6 +1,6 @@
 <?php
 
-use App\Support\Cms\CmsHookManager;
+use Atlas\Plugins\Application\CmsHookManager;
 
 it('executes actions in order of priority', function () {
     $hooks = new CmsHookManager;

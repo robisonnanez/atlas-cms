@@ -2,16 +2,19 @@
 
 namespace Modules\Plugins\ContactForm;
 
-use App\Support\Cms\CmsHookManager;
+use Atlas\Plugins\Application\CmsHookManager;
 use Illuminate\Support\ServiceProvider;
 
+/** Conecta el plugin con los puntos de extensión y las rutas de Atlas CMS. */
 class PluginServiceProvider extends ServiceProvider
 {
+    /** Registra los servicios y la configuración que utiliza la extensión. */
     public function register(): void
     {
         //
     }
 
+    /** Inicializa los hooks o rutas que ofrece la extensión una vez iniciado Laravel. */
     public function boot(): void
     {
         $migrationsPath = __DIR__.'/../database/migrations';
@@ -52,6 +55,7 @@ class PluginServiceProvider extends ServiceProvider
         }
     }
 
+    /** Construye el formulario HTML que el módulo de contacto inserta en el sitio. */
     protected function renderContactFormHtml(array $data = []): string
     {
         $title = htmlspecialchars($data['title'] ?? 'Escríbenos un mensaje', ENT_QUOTES, 'UTF-8');

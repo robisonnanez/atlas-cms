@@ -8,8 +8,10 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
+/** Selecciona el idioma activo al inicio de la solicitud. */
 class SetAtlasLocale
 {
+    /** Resuelve la preferencia de idioma disponible y la aplica antes de continuar. */
     public function handle(Request $request, Closure $next): Response
     {
         $locale = $request->session()->get('atlas.locale');

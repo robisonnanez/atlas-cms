@@ -4,14 +4,16 @@ namespace Modules\Plugins\ContactForm\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Plugin;
-use App\Support\Cms\CmsHookManager;
+use Atlas\Plugins\Application\CmsHookManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\Plugins\ContactForm\Models\ContactMessage;
 
+/** Recibe los mensajes que envían los visitantes desde el sitio. */
 class ContactSubmissionController extends Controller
 {
+    /** Valida el formulario y registra el mensaje para su lectura en el panel. */
     public function submit(Request $request): JsonResponse|RedirectResponse
     {
         if ($request->filled('_hp_check')) {
