@@ -4,276 +4,266 @@ namespace App\Http\Controllers;
 
 use App\Models\Setting;
 use App\Models\User;
+use Atlas\Installation\Application\ValidateAtlasDatabase;
+use Atlas\Installation\Infrastructure\InstallConfiguration;
 use Atlas\Installation\Infrastructure\InstallStateStore;
+use Database\Seeders\SuperAdminSeeder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
-use Spatie\Permission\Models\Role;
+use RuntimeException;
 use Throwable;
 
-/** Guía la configuración inicial hasta que se marca la instalación como completada. */
 class InstallController extends Controller
 {
-    /** Recibe el almacén de estado que indica si Atlas ya está instalado. */
     public function __construct(
-        protected InstallStateStore $installStateStore,
+        private InstallConfiguration $configuration,
+        private InstallStateStore $state,
+        private ValidateAtlasDatabase $databaseValidator,
     ) {}
 
-    /** Muestra la bienvenida o lleva a la portada si la instalación terminó. */
-    public function welcome(): Response|RedirectResponse
+    public function welcome(): Response
     {
-        if ($this->installStateStore->installed()) {
-            return redirect()->route('home');
-        }
-
-        return Inertia::render('install/welcome', $this->sharedPayload('welcome'));
+        return $this->page('welcome');
     }
 
-    /** Presenta los requisitos del entorno y el resultado de su comprobación. */
-    public function requirements(): Response|RedirectResponse
+    public function unlock(Request $request): RedirectResponse
     {
-        if ($this->installStateStore->installed()) {
-            return redirect()->route('home');
+        $data = $request->validate(['setup_key' => ['required', 'string', 'max:512']]);
+        $key = (string) config('atlas.installation_key');
+
+        if (! hash_equals($key, $data['setup_key'])) {
+            throw ValidationException::withMessages(['setup_key' => 'La clave de instalación no es válida.']);
         }
 
-        return Inertia::render('install/requirements', $this->sharedPayload('requirements'));
+        $request->session()->regenerate();
+        $request->session()->forget('atlas.setup');
+        $request->session()->put('atlas.setup.authorization', [
+            'key_hash' => hash('sha256', $key),
+            'expires' => time() + 1200,
+        ]);
+
+        return redirect()->route('install.requirements');
     }
 
-    /** Presenta la conexión de base de datos configurada para el instalador. */
-    public function database(): Response|RedirectResponse
+    public function requirements(): Response
     {
-        if ($this->installStateStore->installed()) {
-            return redirect()->route('home');
-        }
-
-        return Inertia::render('install/database', $this->sharedPayload('database'));
+        return $this->page('requirements', ['requirements' => $this->checks()]);
     }
 
-    /** Presenta el paso que recoge los datos de la cuenta administradora. */
-    public function admin(): Response|RedirectResponse
+    public function database(): Response
     {
-        if ($this->installStateStore->installed()) {
-            return redirect()->route('home');
-        }
-
-        return Inertia::render('install/admin', $this->sharedPayload('admin'));
+        return $this->page('database');
     }
 
-    /** Presenta el paso de identidad y configuración inicial del sitio. */
-    public function site(): Response|RedirectResponse
+    public function validateDatabase(Request $request): RedirectResponse
     {
-        if ($this->installStateStore->installed()) {
-            return redirect()->route('home');
+        $request->session()->forget('atlas.setup.database');
+
+        $settings = $request->validate([
+            'driver' => ['required', 'in:mysql,mariadb'],
+            'host' => ['required', 'string', 'max:253', 'regex:/\A[a-zA-Z0-9.:\-]+\z/'],
+            'port' => ['required', 'integer', 'between:1,65535'],
+            'database' => ['required', 'string', 'max:64', 'regex:/\A[a-zA-Z0-9_\-]+\z/'],
+            'username' => ['required', 'string', 'max:128'],
+            'database_password' => ['required', 'string', 'max:1024'],
+        ]);
+
+        $settings['port'] = (int) $settings['port'];
+        $settings['password'] = $settings['database_password'];
+        unset($settings['database_password']);
+
+        try {
+            $this->databaseValidator->connect($settings);
+        } finally {
+            DB::purge('atlas_installed');
         }
 
-        return Inertia::render('install/site', [
-            ...$this->sharedPayload('site'),
-            'timezones' => ['America/Bogota', 'America/Mexico_City', 'America/Lima', 'America/Santiago', 'Europe/Madrid'],
+        $request->session()->put('atlas.setup.database', Crypt::encrypt($settings));
+
+        return redirect()->route('install.admin');
+    }
+
+    public function admin(Request $request): Response|RedirectResponse
+    {
+        if (! $request->session()->has('atlas.setup.database')) {
+            return redirect()->route('install.database');
+        }
+
+        return $this->page('admin');
+    }
+
+    public function site(Request $request): Response|RedirectResponse
+    {
+        if (! $request->session()->has('atlas.setup.database')) {
+            return redirect()->route('install.database');
+        }
+
+        return $this->page('site', [
+            'timezones' => ['America/Bogota', 'America/Mexico_City', 'America/Lima', 'America/Santiago', 'Europe/Madrid', 'UTC'],
             'locales' => [
-                ['label' => 'Espanol', 'value' => 'es'],
+                ['label' => 'Español', 'value' => 'es'],
                 ['label' => 'English', 'value' => 'en'],
             ],
         ]);
     }
 
-    /** Valida la solicitud y guarda la configuración inicial y la cuenta administradora. */
-    public function finish(Request $request): RedirectResponse
+    public function finish(Request $request): \Symfony\Component\HttpFoundation\Response
     {
-        if ($this->installStateStore->installed()) {
-            return redirect()->route('home');
+        $encrypted = $request->session()->get('atlas.setup.database');
+
+        if (! is_string($encrypted)) {
+            return redirect()->route('install.database');
         }
 
-        $this->ensureInstallationCanContinue();
+        foreach ($this->checks() as $check) {
+            if (! $check['passed']) {
+                return redirect()->route('install.requirements');
+            }
+        }
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
-            'password' => ['required', 'string', 'min:8'],
+            'password' => ['required', 'string', 'max:72', Password::defaults()],
             'site_name' => ['required', 'string', 'max:255'],
             'site_tagline' => ['nullable', 'string', 'max:255'],
-            'site_url' => ['nullable', 'url', 'max:255'],
-            'timezone' => ['required', 'string', 'max:100'],
-            'locale' => ['required', 'string', 'max:10'],
+            'site_url' => ['nullable', 'url:http,https', 'max:255'],
+            'timezone' => ['required', 'timezone'],
+            'locale' => ['required', 'in:es,en'],
             'seo_title' => ['nullable', 'string', 'max:255'],
             'seo_description' => ['nullable', 'string', 'max:255'],
             'mail_from_name' => ['nullable', 'string', 'max:255'],
             'mail_from_address' => ['nullable', 'email', 'max:255'],
-            'maintenance_mode' => ['nullable', 'boolean'],
         ]);
 
-        DB::transaction(function () use ($data): void {
-            $role = Role::findOrCreate('super-admin', 'web');
-
-            $user = User::query()->updateOrCreate(
-                ['email' => $data['email']],
-                [
-                    'name' => $data['name'],
-                    'password' => Hash::make($data['password']),
-                    'password_text' => $data['password'],
-                    'email_verified_at' => now(),
-                ],
-            );
-
-            $user->syncRoles([$role->name]);
-
-            Setting::query()->updateOrCreate(
-                ['key' => 'site.identity'],
-                [
-                    'group' => 'general',
-                    'value' => [
-                        'name' => $data['site_name'],
-                        'tagline' => $data['site_tagline'],
-                        'url' => $data['site_url'] ?? config('app.url'),
-                    ],
-                    'is_public' => true,
-                ],
-            );
-
-            Setting::query()->updateOrCreate(
-                ['key' => 'site.system'],
-                [
-                    'group' => 'general',
-                    'value' => [
-                        'timezone' => $data['timezone'],
-                        'locale' => $data['locale'],
-                    ],
-                    'is_public' => false,
-                ],
-            );
-
-            Setting::query()->updateOrCreate(
-                ['key' => 'site.seo'],
-                [
-                    'group' => 'seo',
-                    'value' => [
-                        'title' => $data['seo_title'] ?? $data['site_name'],
-                        'description' => $data['seo_description'] ?? $data['site_tagline'],
-                    ],
-                    'is_public' => true,
-                ],
-            );
-
-            Setting::query()->updateOrCreate(
-                ['key' => 'site.mail'],
-                [
-                    'group' => 'mail',
-                    'value' => [
-                        'from_name' => $data['mail_from_name'] ?? $data['site_name'],
-                        'from_address' => $data['mail_from_address'] ?? $data['email'],
-                    ],
-                    'is_public' => false,
-                ],
-            );
-
-            Setting::query()->updateOrCreate(
-                ['key' => 'site.maintenance'],
-                [
-                    'group' => 'general',
-                    'value' => [
-                        'enabled' => (bool) ($data['maintenance_mode'] ?? false),
-                    ],
-                    'is_public' => false,
-                ],
-            );
-        });
-
-        $this->installStateStore->markInstalled();
-
-        return redirect()->route('login')->with('success', 'Atlas CMS instalado correctamente.');
-    }
-
-    /** Prepara los pasos, requisitos y datos de entorno comunes de las pantallas del asistente. */
-    protected function sharedPayload(string $currentStep): array
-    {
-        return [
-            'steps' => $this->installationSteps(),
-            'currentStep' => $currentStep,
-            'requirements' => $this->installationRequirements(),
-            'database' => $this->databaseStatus(),
-            'system' => $this->systemSummary(),
-        ];
-    }
-
-    /** Enumera los pasos del asistente en el orden de navegación. */
-    protected function installationSteps(): array
-    {
-        return [
-            ['key' => 'welcome', 'label' => 'Bienvenida'],
-            ['key' => 'requirements', 'label' => 'Requisitos'],
-            ['key' => 'database', 'label' => 'Base de datos'],
-            ['key' => 'admin', 'label' => 'Administrador'],
-            ['key' => 'site', 'label' => 'Sitio'],
-        ];
-    }
-
-    /** Comprueba la versión de PHP, extensiones, permisos y conexión necesarios. */
-    protected function installationRequirements(): array
-    {
-        $database = $this->databaseStatus();
-
-        return [
-            ['label' => 'PHP 8.3+', 'passed' => version_compare(PHP_VERSION, '8.3.0', '>=')],
-            ['label' => 'Extension PDO', 'passed' => extension_loaded('pdo')],
-            ['label' => 'Extension PDO MySQL', 'passed' => extension_loaded('pdo_mysql')],
-            ['label' => 'Extension JSON', 'passed' => extension_loaded('json')],
-            ['label' => 'Extension mbstring', 'passed' => extension_loaded('mbstring')],
-            ['label' => 'Extension OpenSSL', 'passed' => extension_loaded('openssl')],
-            ['label' => 'Extension Fileinfo', 'passed' => extension_loaded('fileinfo')],
-            ['label' => 'Storage escribible', 'passed' => is_writable(storage_path())],
-            ['label' => 'bootstrap/cache escribible', 'passed' => is_writable(base_path('bootstrap/cache'))],
-            ['label' => 'Base de datos configurada', 'passed' => ! empty($database['database'])],
-            ['label' => 'Base de datos accesible', 'passed' => $database['connected']],
-        ];
-    }
-
-    /** Resume la conexión configurada e indica si está disponible. */
-    protected function databaseStatus(): array
-    {
-        $defaultConnection = config('database.default');
-        $config = config('database.connections.'.$defaultConnection, []);
-        $connected = false;
-        $message = 'Atlas utilizara la conexion activa de Laravel.';
-
         try {
-            DB::connection()->getPdo();
-            $connected = true;
-            $message = 'Conexion a base de datos establecida correctamente.';
+            $this->configuration->exclusively(function () use ($encrypted, $data): void {
+                if ($this->state->installed()) {
+                    return;
+                }
+
+                $settings = Crypt::decrypt($encrypted);
+                $connection = $this->databaseValidator->connect($settings);
+                $lock = 'atlas:'.substr(hash('sha256', $settings['database']), 0, 50);
+                $acquired = $connection->selectOne('SELECT GET_LOCK(?, 0) AS acquired', [$lock]);
+
+                if ((int) ($acquired->acquired ?? 0) !== 1) {
+                    throw ValidationException::withMessages(['installation' => 'La base está ocupada por otra instalación. Reintenta en unos momentos.']);
+                }
+
+                try {
+                    if (Schema::hasTable('users') && DB::table('users')->exists()) {
+                        throw ValidationException::withMessages(['installation' => 'La base ya tiene usuarios. No se modificó ninguna cuenta.']);
+                    }
+
+                    $this->databaseValidator->assertAvailable($connection, $settings);
+                    $this->configuration->reserve($settings);
+
+                    if (Artisan::call('migrate', ['--force' => true, '--no-interaction' => true]) !== 0) {
+                        throw new RuntimeException('Las migraciones no se completaron.');
+                    }
+
+                    DB::transaction(function () use ($data): void {
+                        if (DB::table('users')->exists()) {
+                            throw new RuntimeException('La base ya tiene usuarios.');
+                        }
+
+                        app(SuperAdminSeeder::class)->__invoke();
+
+                        $user = new User([
+                            'name' => $data['name'],
+                            'email' => $data['email'],
+                            'password' => $data['password'],
+                        ]);
+                        $user->forceFill(['email_verified_at' => now()])->save();
+                        $user->assignRole('super-admin');
+                        $this->saveSettings($data);
+                    });
+
+                    $this->state->markInstalled();
+                } finally {
+                    $connection->selectOne('SELECT RELEASE_LOCK(?)', [$lock]);
+                }
+            });
+        } catch (ValidationException $exception) {
+            return back()->withErrors($exception->errors());
         } catch (Throwable $exception) {
-            $message = $exception->getMessage();
+            if ($this->state->installed()) {
+                Log::warning('Atlas terminó la instalación, pero un paso de cierre requiere revisión.', ['type' => $exception::class]);
+            } else {
+                Log::warning('Atlas no completó la instalación.', ['type' => $exception::class]);
+
+                return back()->withErrors(['installation' => 'No se completó la instalación. Revisa los permisos de la base y del directorio de almacenamiento. Si quedaron migraciones parciales, revisa su estado antes de reintentar.']);
+            }
         }
 
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return Inertia::location(route('login'));
+    }
+
+    private function page(string $step, array $props = []): Response
+    {
+        return Inertia::render('install/'.$step, [
+            'steps' => [
+                ['key' => 'welcome', 'label' => 'Bienvenida'],
+                ['key' => 'requirements', 'label' => 'Requisitos'],
+                ['key' => 'database', 'label' => 'Base de datos'],
+                ['key' => 'admin', 'label' => 'Administrador'],
+                ['key' => 'site', 'label' => 'Sitio'],
+            ],
+            'currentStep' => $step,
+            ...$props,
+        ]);
+    }
+
+    private function checks(): array
+    {
         return [
-            'driver' => $defaultConnection,
-            'host' => $config['host'] ?? null,
-            'port' => $config['port'] ?? null,
-            'database' => $config['database'] ?? null,
-            'connected' => $connected,
-            'message' => $message,
+            ['label' => 'PHP 8.3 o superior', 'passed' => PHP_VERSION_ID >= 80300],
+            ['label' => 'PDO MySQL', 'passed' => extension_loaded('pdo_mysql')],
+            ['label' => 'OpenSSL, mbstring y Fileinfo', 'passed' => extension_loaded('openssl') && extension_loaded('mbstring') && extension_loaded('fileinfo')],
+            ['label' => 'Clave de aplicación configurada', 'passed' => filled(config('app.key'))],
+            ['label' => 'Almacenamiento privado escribible', 'passed' => is_writable(storage_path('app/private'))],
+            ['label' => 'Sesiones, caché y vistas escribibles', 'passed' => is_writable(storage_path('framework/sessions')) && is_writable(storage_path('framework/cache/data')) && is_writable(storage_path('framework/views'))],
+            ['label' => 'Recursos web generados', 'passed' => is_file(public_path('build/manifest.json')) || is_file(public_path('hot'))],
         ];
     }
 
-    /** Reúne los datos generales del entorno que muestra el asistente. */
-    protected function systemSummary(): array
+    private function saveSettings(array $data): void
     {
-        return [
-            'php' => PHP_VERSION,
-            'app_name' => config('app.name'),
-            'app_env' => config('app.env'),
-            'app_url' => config('app.url'),
-            'users' => User::query()->count(),
-            'installed' => $this->installStateStore->installed(),
+        $settings = [
+            'site.identity' => ['general', true, [
+                'name' => $data['site_name'],
+                'tagline' => $data['site_tagline'] ?? null,
+                'url' => $data['site_url'] ?? config('app.url'),
+            ]],
+            'site.system' => ['general', false, [
+                'timezone' => $data['timezone'],
+                'locale' => $data['locale'],
+            ]],
+            'site.seo' => ['seo', true, [
+                'title' => $data['seo_title'] ?? $data['site_name'],
+                'description' => $data['seo_description'] ?? $data['site_tagline'] ?? null,
+            ]],
+            'site.mail' => ['mail', false, [
+                'from_name' => $data['mail_from_name'] ?? $data['site_name'],
+                'from_address' => $data['mail_from_address'] ?? $data['email'],
+            ]],
         ];
-    }
 
-    /** Interrumpe la finalización cuando todavía hay requisitos sin cumplir. */
-    protected function ensureInstallationCanContinue(): void
-    {
-        $failedRequirements = collect($this->installationRequirements())
-            ->filter(fn (array $requirement) => $requirement['passed'] === false);
-
-        abort_if($failedRequirements->isNotEmpty(), 422, 'Atlas no puede finalizar la instalacion hasta cumplir todos los requisitos del servidor y la base de datos.');
+        foreach ($settings as $key => [$group, $public, $value]) {
+            Setting::query()->create(['key' => $key, 'group' => $group, 'value' => $value, 'is_public' => $public]);
+        }
     }
 }

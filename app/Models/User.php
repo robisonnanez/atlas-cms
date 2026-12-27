@@ -14,8 +14,8 @@ use Spatie\Activitylog\Support\LogOptions;
 use Spatie\Permission\Traits\HasRoles;
 
 /** Representa una cuenta de Atlas con roles, permisos y opciones de autenticación. */
-#[Fillable(['name', 'email', 'password', 'password_text'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Fillable(['name', 'email', 'password'])]
+#[Hidden(['password_text', 'password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -26,7 +26,7 @@ class User extends Authenticatable
     {
         return LogOptions::defaults()
             ->useLogName('security')
-            ->logOnly(['name', 'email', 'email_verified_at', 'password_text'])
+            ->logOnly(['name', 'email', 'email_verified_at'])
             ->logOnlyDirty();
     }
 

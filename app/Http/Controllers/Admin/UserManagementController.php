@@ -47,7 +47,6 @@ class UserManagementController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => $data['password'],
-            'password_text' => $data['password'],
             'email_verified_at' => now(),
         ]);
 
@@ -73,7 +72,6 @@ class UserManagementController extends Controller
 
         if (! empty($data['password'])) {
             $payload['password'] = $data['password'];
-            $payload['password_text'] = $data['password'];
         }
 
         $user->update($payload);

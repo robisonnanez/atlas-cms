@@ -1,5 +1,6 @@
 import type { PropsWithChildren } from 'react';
-import { Link } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
+import { useEffect } from 'react';
 
 type Step = { key: string; label: string };
 
@@ -22,8 +23,21 @@ export default function InstallShell({
     nextHref?: string;
     nextLabel?: string;
 }>) {
+    useEffect(() => {
+        if ('serviceWorker' in navigator && window.isSecureContext) {
+            void navigator.serviceWorker.register('/install-worker.js', { scope: '/install/' }).catch(() => {
+                // The online installer remains available when registration is blocked.
+            });
+        }
+    }, []);
+
     return (
         <main className="min-h-screen bg-background px-3 py-6 text-foreground sm:px-6 sm:py-12">
+            <Head>
+                <link head-key="atlas-install-manifest" rel="manifest" href="/install-assets/manifest.webmanifest" />
+                <link head-key="atlas-install-icon" rel="apple-touch-icon" href="/install-assets/atlas-192.png" />
+                <meta head-key="atlas-install-theme" name="theme-color" content="#0f172a" />
+            </Head>
             <div className="mx-auto max-w-5xl space-y-8">
                 <section className="rounded-[2rem] bg-slate-950 p-5 text-white shadow-xl sm:p-8">
                     <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">

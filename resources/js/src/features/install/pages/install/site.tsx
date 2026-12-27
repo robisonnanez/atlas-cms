@@ -1,5 +1,4 @@
 import { Head, useForm } from '@inertiajs/react';
-import { Checkbox } from 'primereact/checkbox';
 import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 import { InputTextarea } from 'primereact/inputtextarea';
@@ -23,14 +22,13 @@ export default function InstallSite({
         password: '',
         site_name: 'Atlas CMS',
         site_tagline: 'Operaciones de contenido modernas',
-        site_url: 'http://localhost:8000',
+        site_url: '',
         timezone: 'America/Bogota',
         locale: 'es',
         seo_title: 'Atlas CMS',
         seo_description: 'CMS moderno, modular y escalable para equipos editoriales.',
         mail_from_name: 'Atlas CMS',
         mail_from_address: '',
-        maintenance_mode: false,
     });
 
     return (
@@ -38,7 +36,7 @@ export default function InstallSite({
             <Head title="Configuracion del sitio" />
             <InstallShell
                 title="Configuracion final de Atlas"
-                description="Crea el superadministrador, define la identidad publica del sitio y deja listas las opciones basicas de SEO, correo y mantenimiento."
+                description="Revisa los datos del sitio y de la primera cuenta antes de crear el esquema e iniciar sesión."
                 steps={steps}
                 currentStep={currentStep}
                 backHref="/install/admin"
@@ -46,7 +44,12 @@ export default function InstallSite({
                 <form
                     onSubmit={(event) => {
                         event.preventDefault();
-                        form.post('/install/finish');
+                        if (!navigator.onLine) {
+                            form.setError('password', 'Vuelve a conectarte al servidor para finalizar.');
+                            return;
+                        }
+
+                        form.post('/install/finish', { onFinish: () => form.reset('password') });
                     }}
                     className="grid gap-6"
                 >
@@ -55,7 +58,7 @@ export default function InstallSite({
                             <h2 className="text-lg font-semibold">Administrador</h2>
                             <label className="grid gap-2 text-sm"><span>Nombre</span><InputText value={form.data.name} onChange={(event) => form.setData('name', event.target.value)} className="w-full" /></label>
                             <label className="grid gap-2 text-sm"><span>Correo</span><InputText value={form.data.email} onChange={(event) => form.setData('email', event.target.value)} className="w-full" /></label>
-                            <label className="grid gap-2 text-sm"><span>Contrasena</span><InputText type="password" value={form.data.password} onChange={(event) => form.setData('password', event.target.value)} className="w-full" /></label>
+                            <label className="grid gap-2 text-sm"><span>Contraseña</span><InputText type="password" autoComplete="new-password" required value={form.data.password} onChange={(event) => form.setData('password', event.target.value)} className="w-full" /></label>
                         </div>
 
                         <div className="space-y-4 rounded-3xl border border-border p-6">
@@ -78,19 +81,22 @@ export default function InstallSite({
                         </div>
 
                         <div className="space-y-4 rounded-3xl border border-border p-6">
-                            <h2 className="text-lg font-semibold">Correo y mantenimiento</h2>
+                            <h2 className="text-lg font-semibold">Correo</h2>
                             <label className="grid gap-2 text-sm"><span>Nombre remitente</span><InputText value={form.data.mail_from_name} onChange={(event) => form.setData('mail_from_name', event.target.value)} className="w-full" /></label>
                             <label className="grid gap-2 text-sm"><span>Correo remitente</span><InputText value={form.data.mail_from_address} onChange={(event) => form.setData('mail_from_address', event.target.value)} className="w-full" /></label>
-                            <label className="flex items-center gap-3 rounded-2xl border border-border bg-muted px-4 py-4 text-sm text-foreground">
-                                <Checkbox inputId="maintenance_mode" checked={form.data.maintenance_mode} onChange={(event) => form.setData('maintenance_mode', !!event.checked)} />
-                                <span>Activar modo mantenimiento al finalizar la instalacion</span>
-                            </label>
+
                         </div>
                     </div>
 
                     <div className="rounded-3xl border border-border bg-muted p-5 text-sm text-foreground">
-                        Atlas creara el primer superadministrador, guardara la identidad publica del sitio y dejara listas las opciones basicas de SEO, correo y mantenimiento.
+                        Atlas creara el primer superadministrador, guardara la identidad publica del sitio y dejara listas las opciones basicas de SEO y correo.
                     </div>
+
+                    {Object.keys(form.errors).length > 0 && (
+                        <ul role="alert" className="list-disc space-y-1 rounded-xl border border-destructive px-8 py-4">
+                            {Object.entries(form.errors).map(([field, message]) => <li key={field}>{message}</li>)}
+                        </ul>
+                    )}
 
                     <button className="rounded-full bg-primary px-5 py-3 font-medium text-primary-foreground" disabled={form.processing}>
                         {form.processing ? 'Finalizando instalacion...' : 'Finalizar instalacion'}

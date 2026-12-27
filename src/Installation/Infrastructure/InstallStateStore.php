@@ -2,26 +2,29 @@
 
 namespace Atlas\Installation\Infrastructure;
 
-use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Throwable;
 
-/** Representa el estado de instalación con el archivo de marca configurado por Atlas. */
 class InstallStateStore
 {
-    /** Recibe el sistema de archivos que lee y escribe la marca de instalación. */
-    public function __construct(
-        protected Filesystem $files,
-    ) {}
+    public function __construct(private InstallConfiguration $configuration) {}
 
-    /** Comprueba si existe la marca de instalación completada. */
     public function installed(): bool
     {
-        return $this->files->exists(config('atlas.installation_lock'));
+        if (is_file(config('atlas.installation_lock'))) {
+            return true;
+        }
+
+        try {
+            return Schema::hasTable('users') && DB::table('users')->exists();
+        } catch (Throwable) {
+            return false;
+        }
     }
 
-    /** Crea la marca con la fecha de instalación y prepara su directorio si hace falta. */
     public function markInstalled(): void
     {
-        $this->files->ensureDirectoryExists(dirname(config('atlas.installation_lock')));
-        $this->files->put(config('atlas.installation_lock'), now()->toIso8601String());
+        $this->configuration->write(config('atlas.installation_lock'), now()->toIso8601String());
     }
 }

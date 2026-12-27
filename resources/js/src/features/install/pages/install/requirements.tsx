@@ -18,11 +18,11 @@ export default function InstallRequirements({
             <Head title="Requisitos" />
             <InstallShell
                 title="Requisitos del servidor"
-                description="Atlas verifica el runtime, los permisos de escritura y la conectividad de base de datos antes de permitir la creacion del primer acceso administrativo."
+                description="Atlas verifica PHP, los recursos del sitio y los permisos de escritura antes de configurar la conexión."
                 steps={steps}
                 currentStep={currentStep}
-                backHref="/install"
-                nextHref="/install/database"
+                backHref="/install/start"
+                nextHref={passed === requirements.length ? "/install/database" : undefined}
             >
                 <div className="space-y-6">
                     <div className="rounded-3xl border border-border bg-muted px-5 py-4 text-sm text-foreground">

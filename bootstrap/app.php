@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Middleware\EnsureAtlasInstalled;
+use App\Http\Middleware\PrepareAtlasInstallation;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\HandleRedirects;
@@ -24,6 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     // Aplica redirecciones, instalación, idioma y datos de Inertia a las peticiones web.
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(PrepareAtlasInstallation::class);
+        $middleware->trimStrings(except: ['setup_key', 'database_password']);
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->alias([
@@ -37,7 +39,6 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->web(append: [
-            EnsureAtlasInstalled::class,
             HandleAppearance::class,
             SetAtlasLocale::class,
             HandleInertiaRequests::class,
@@ -46,6 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     // Presenta los errores web con Inertia y deja intactas las respuestas JSON.
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['setup_key', 'database_password']);
         // Selecciona la página de error correspondiente al código HTTP.
         $exceptions->render(function (HttpException $exception, Request $request) {
             if ($request->expectsJson()) {

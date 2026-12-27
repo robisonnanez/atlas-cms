@@ -24,13 +24,27 @@ use App\Http\Controllers\SitemapController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Pasos públicos del asistente de configuración inicial.
-Route::get('/install', [InstallController::class, 'welcome'])->name('install.welcome');
-Route::get('/install/requirements', [InstallController::class, 'requirements'])->name('install.requirements');
-Route::get('/install/database', [InstallController::class, 'database'])->name('install.database');
-Route::get('/install/admin', [InstallController::class, 'admin'])->name('install.admin');
-Route::get('/install/site', [InstallController::class, 'site'])->name('install.site');
-Route::post('/install/finish', [InstallController::class, 'finish'])->name('install.finish');
+Route::prefix('install')->name('install.')
+    ->withoutMiddleware([
+        \App\Http\Middleware\HandleRedirects::class,
+        \App\Http\Middleware\SetAtlasLocale::class,
+        \App\Http\Middleware\HandleInertiaRequests::class,
+    ])
+    ->middleware(\Inertia\Middleware::class)
+    ->group(function (): void {
+        Route::get('/', fn () => redirect()->route('install.welcome'));
+        Route::get('/start', [InstallController::class, 'welcome'])->name('welcome');
+        Route::post('/unlock', [InstallController::class, 'unlock'])->middleware('throttle:6,1')->name('unlock');
+
+        Route::middleware(\App\Http\Middleware\AuthorizeAtlasInstallation::class)->group(function (): void {
+            Route::get('/requirements', [InstallController::class, 'requirements'])->name('requirements');
+            Route::get('/database', [InstallController::class, 'database'])->name('database');
+            Route::post('/database', [InstallController::class, 'validateDatabase'])->middleware('throttle:12,1')->name('database.validate');
+            Route::get('/admin', [InstallController::class, 'admin'])->name('admin');
+            Route::get('/site', [InstallController::class, 'site'])->name('site');
+            Route::post('/finish', [InstallController::class, 'finish'])->name('finish');
+        });
+    });
 
 // El alta pública se bloquea y la ruta presenta un resultado 404.
 Route::any('register', static function () {

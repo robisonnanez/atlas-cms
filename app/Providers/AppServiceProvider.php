@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Atlas\Installation\Infrastructure\InstallConfiguration;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,12 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(config_path('atlas.php'), 'atlas');
+
+        $installation = $this->app->make(InstallConfiguration::class);
+
+        if (is_file($installation->path())) {
+            $installation->restore();
+        }
     }
 
     /** Configura el acceso de superadministración y aplica los valores por defecto de la aplicación. */
